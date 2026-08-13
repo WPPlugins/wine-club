@@ -15,7 +15,7 @@
  * Plugin Name:       Wine Club Connection
  * Plugin URI:        https://wpclubconnect.com/wcs-features/
  * Description:       An easy to set up Woocommerce plugin to give your store recurring club functionality. Ideal for Wine Club Connection, subscription boxes, or any business based on recurring product memberships.
- * Version:           1.0.9
+ * Version:           2.0
  * Author:            Godardcreative
  * Author URI:        https://wpclubconnect.com
  * License:           GPL-2.0+

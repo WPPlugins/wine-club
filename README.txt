@@ -1,14 +1,14 @@
 === Wine Club Connection ===
-Contributors: wpclubconnect
+Contributors: wooclubsolutions
 Tags: Membership Levels,Shipping,Club
 Requires at least: 3.0.1
-Tested up to: 5.3
+Tested up to: 7.0
 Requires PHP: 7.2
 Stable tag: 2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-An easy to set up Woocommerce plugin to give your store recurring club functionality. Ideal for Wine Club Connection, subscription boxes, or any business based on recurring product memberships.
+An easy-to-set-up WooCommerce plugin for recurring club functionality: membership tiers, discounts, and shipping perks.
 
 == Description ==
 
@@ -64,6 +64,13 @@ e.g.
 
 == Changelog ==
 
+= 2.0 =
+------------------
+* Fixed: the order-completion welcome email/notification hook was reading a POST value that's never actually set on that hook, so a first-time member's "old membership" data was always blank -- now reads the correctly-resolved tier instead
+* Fixed: saving a member's tier from the WordPress Edit User screen no longer accepts an id that doesn't match a real membership level -- previously an invalid value could be written silently
+* Removed a broken admin-ajax action registration left over from an earlier build that pointed at a method which no longer exists in this free version
+* Refreshed WordPress compatibility testing (Tested up to 7.0); this closes a long gap since the last real update
+
 = 1.0.1 =
 ------------------
 Some small bug fixes
@@ -92,3 +99,20 @@ Name Changes : From Club Connection to Wine Club Connection
 = V 1.0.9 =
 ------------------
 update file locations, sanitization, remove error reporting
+
+= V 1.1.0 =
+------------------
+update file locations, solving some issues,latest wp version test
+
+= V 1.1.1 =
+------------------
+Latest wp version test
+
+= V 1.1.2 =
+------------------
+Latest wp version test
+
+= V 1.1.3 =
+------------------
+Latest wp version test
+

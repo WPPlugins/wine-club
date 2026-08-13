@@ -1,0 +1,51 @@
+V 2.0
+------------------
+Fixed: order-completion welcome email/notification hook read a POST value never actually set on that hook, leaving "old membership" data blank for first-time members
+Fixed: saving a member's tier from the WordPress Edit User screen no longer accepts an id that doesn't match a real membership level
+Removed a broken admin-ajax action registration left over from an earlier build (pointed at a nonexistent method)
+Refreshed WordPress compatibility testing (Tested up to 7.0)
+
+V 1.0.1
+------------------
+Some small bug fixes
+
+V 1.0.2
+------------------
+Added support for square credit card processing
+
+V 1.0.5
+------------------
+Club Connection icon change and description
+
+V 1.0.6
+------------------
+improvements to UI language
+small bug fixes
+
+V 1.0.7
+------------------
+Name Changes : From Wine Club to Club Connection
+
+= V 1.0.8 =
+------------------
+Name Changes : From Club Connection to Wine Club Connection
+
+= V 1.0.9 =
+------------------
+update file locations, sanitization, remove error reporting
+
+= V 1.1.0 =
+------------------
+update file locations, solving some issues,latest wp version test
+
+= V 1.1.1 =
+------------------
+Latest wp version test
+
+= V 1.1.2 =
+------------------
+Latest wp version test
+
+= V 1.1.3 =
+------------------
+Latest wp version test
