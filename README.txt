@@ -4,7 +4,7 @@ Tags: Membership Levels,Shipping,Club
 Requires at least: 3.0.1
 Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 2.0
+Stable tag: 2.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,6 +63,11 @@ e.g.
 
 
 == Changelog ==
+
+= 2.0.1 =
+------------------
+* Improved: the Batch Order Processing (Pro!) admin tab now shows the full, current Pro feature list (batch billing, Stripe/Square, Square 2-way sync, Mailchimp sync, the Wine Picker, per-tier shipping, members-only products) in a styled panel, instead of the old two-line summary
+* Fixed: the per-product "members only" restriction checked whether the checkbox was on but never whether the visitor was actually a member -- a logged-in club member could have their own add-to-cart button removed exactly like a stranger. Now checks real membership status, and no longer risks a fatal error on non-product WooCommerce pages
 
 = 2.0 =
 ------------------

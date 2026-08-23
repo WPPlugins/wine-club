@@ -1,3 +1,8 @@
+V 2.0.1
+------------------
+Improved: the Batch Order Processing (Pro!) admin tab now shows the full, current Pro feature list in a styled panel, instead of the old two-line summary
+Fixed: the per-product "members only" restriction checked the checkbox but never the visitor's actual membership status; also guarded against a possible fatal error on non-product WooCommerce pages
+
 V 2.0
 ------------------
 Fixed: order-completion welcome email/notification hook read a POST value never actually set on that hook, leaving "old membership" data blank for first-time members
