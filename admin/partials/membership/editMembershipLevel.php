@@ -1,4 +1,9 @@
 <?php
+/**
+ * Club Setup > Edit a club.
+ *
+ * @package Wine_Club_Connection
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,27 +24,34 @@ if ( 'POST' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_
 	}
 }
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
-$wine_club_created = isset( $_GET['wine_club_notice'] ) && 'created' === sanitize_key( wp_unslash( $_GET['wine_club_notice'] ) );
+$wine_club_created  = isset( $_GET['wine_club_notice'] ) && 'created' === sanitize_key( wp_unslash( $_GET['wine_club_notice'] ) );
+$wine_club_products = Wine_Club_Admin::linkedProducts( $membershipLevel->id );
 ?>
-<?php if ( '' !== $wine_club_error ) : ?>
-	<div class="notice notice-error"><p><?php echo esc_html( $wine_club_error ); ?></p></div>
-<?php elseif ( $wine_club_saved || $wine_club_created ) : ?>
-	<div class="notice notice-success is-dismissible">
-		<p>
-			<?php echo $wine_club_created ? esc_html__( 'Membership level created.', 'wine-club' ) : esc_html__( 'Membership level saved.', 'wine-club' ); ?>
-			<?php if ( $wine_club_created ) : ?>
-				<?php esc_html_e( 'Next: link it to a product under Product data > General so customers can join.', 'wine-club' ); ?>
-			<?php endif; ?>
-		</p>
-	</div>
-<?php endif; ?>
+<p class="cc-intro"><a href="<?php echo esc_url( admin_url( 'admin.php?page=wine-club-connection' ) ); ?>"><?php esc_html_e( 'Your clubs', 'wine-club' ); ?></a> › <?php echo esc_html( $membershipLevel->name ); ?></p>
 
-<h2 class="sub-heading"><?php esc_html_e( 'Edit membership level', 'wine-club' ); ?></h2>
+<?php
+if ( '' !== $wine_club_error ) {
+	Wine_Club_Connection_UI::notice( 'problem', __( 'Your changes weren\'t saved', 'wine-club' ), esc_html( $wine_club_error ) );
+} elseif ( $wine_club_created && ! $wine_club_products ) {
+	Wine_Club_Connection_UI::notice(
+		'done',
+		__( 'Club created', 'wine-club' ),
+		sprintf(
+			/* translators: %s: link to create a product */
+			__( 'Next, %s and pick this club under Product data > General. Buying it makes the customer a member.', 'wine-club' ),
+			'<a href="' . esc_url( admin_url( 'post-new.php?post_type=product' ) ) . '">' . esc_html__( 'create the product that sells it', 'wine-club' ) . '</a>'
+		)
+	);
+} elseif ( $wine_club_saved || $wine_club_created ) {
+	Wine_Club_Connection_UI::notice( 'done', $wine_club_created ? __( 'Club created', 'wine-club' ) : __( 'Saved', 'wine-club' ) );
+}
+?>
 
-<form method="post" class="form-content" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data">
 	<?php wp_nonce_field( 'edit_wineclub_membership_' . (int) $membershipLevel->id, 'wine_club_level_nonce' ); ?>
 	<?php Wine_Club_Level_Form::fields( $membershipLevel ); ?>
-	<div class="action_left">
-		<?php submit_button( __( 'Save settings', 'wine-club' ) ); ?>
+	<div class="cc-actions">
+		<button type="submit" id="submit" class="button button-primary"><?php esc_html_e( 'Save club', 'wine-club' ); ?></button>
+		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=wine-club-connection' ) ); ?>"><?php esc_html_e( 'Back to your clubs', 'wine-club' ); ?></a>
 	</div>
 </form>

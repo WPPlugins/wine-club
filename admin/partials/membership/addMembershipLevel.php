@@ -1,4 +1,9 @@
 <?php
+/**
+ * Club Setup > Add a club.
+ *
+ * @package Wine_Club_Connection
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -14,21 +19,24 @@ if ( 'POST' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_
 		// Headers are already sent inside the admin page, so continue with a script redirect.
 		$wine_club_next = admin_url( 'admin.php?page=wine-club-connection&tab=editMembershipLevel&id=' . (int) $wine_club_saved_id . '&wine_club_notice=created' );
 		echo '<script>window.location.replace(' . wp_json_encode( $wine_club_next ) . ');</script>';
-		echo '<p><a href="' . esc_url( $wine_club_next ) . '">' . esc_html__( 'Membership level created. Continue.', 'wine-club' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( $wine_club_next ) . '">' . esc_html__( 'Club created. Continue.', 'wine-club' ) . '</a></p>';
 		return;
 	}
 }
 ?>
-<?php if ( '' !== $wine_club_error ) : ?>
-	<div class="notice notice-error"><p><?php echo esc_html( $wine_club_error ); ?></p></div>
-<?php endif; ?>
+<p class="cc-intro"><a href="<?php echo esc_url( admin_url( 'admin.php?page=wine-club-connection' ) ); ?>"><?php esc_html_e( 'Your clubs', 'wine-club' ); ?></a> › <?php esc_html_e( 'Add a club', 'wine-club' ); ?></p>
 
-<h2 class="sub-heading"><?php esc_html_e( 'Add membership level', 'wine-club' ); ?></h2>
+<?php
+if ( '' !== $wine_club_error ) {
+	Wine_Club_Connection_UI::notice( 'problem', __( 'The club wasn\'t saved', 'wine-club' ), esc_html( $wine_club_error ) );
+}
+?>
 
-<form method="post" class="form-content" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data">
 	<?php wp_nonce_field( 'craete_wineclub_membership', 'wine_club_level_nonce' ); ?>
 	<?php Wine_Club_Level_Form::fields( null ); ?>
-	<div class="action_left">
-		<?php submit_button( __( 'Add membership level', 'wine-club' ) ); ?>
+	<div class="cc-actions">
+		<button type="submit" id="submit" class="button button-primary"><?php esc_html_e( 'Add club', 'wine-club' ); ?></button>
+		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=wine-club-connection' ) ); ?>"><?php esc_html_e( 'Cancel', 'wine-club' ); ?></a>
 	</div>
 </form>

@@ -4,7 +4,7 @@ Tags: wine club, membership, woocommerce, members only, member pricing
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,14 +71,22 @@ Yes.
 
 == Screenshots ==
 
-1. Club Setup: your membership levels, their discount and member count.
-2. Editing a level: discount, categories, shipping and the welcome email.
+1. Club Setup: each club, its discount and members, and whether it's ready.
+2. Editing a club: discount, categories, shipping and the welcome email.
 3. Linking a product to a membership level, or making it members-only.
 4. What a member sees: member pricing against the shelf price.
 5. My Account: the member's tier, benefits and options.
 6. Shipping Settings: which methods each tier sees at checkout.
 
 == Changelog ==
+
+= 2.1.0 =
+* New: the admin screens share Club Connection Pro 7.0's layout, so upgrading to Pro lands you in familiar screens.
+* New: Club Setup shows whether each club can work. It flags a club with no product to join through, or with a discount but no categories, and links straight to the fix.
+* New: the header shows how many clubs and members you have; a new store sees a three-step setup checklist.
+* Improved: the club form is grouped into the club, shipping and the welcome email, with help under each field.
+* Improved: Shipping Settings is a clear club-by-method grid, and says when your store has no shipping methods yet.
+* Changed: "Batch Order Processing (Pro)" is now "Club Orders (Pro)", matching Club Connection Pro.
 
 = 2.0.2 =
 * Security: deleting a membership level now requires a store manager and a valid nonce. Previously anyone, signed in or not, could delete levels with a crafted request. Please update.
@@ -115,6 +123,9 @@ Yes.
 * Tested with the latest WordPress.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+A refreshed admin that matches Club Connection Pro, and a Club Setup screen that flags clubs customers can't join yet.
 
 = 2.0.2 =
 Security release. Fixes a flaw that let anyone delete your membership levels, and makes sure every paid membership actually starts. Update now.

@@ -23,7 +23,7 @@ class Wine_Club_Shipping_Settings
      */
     public function addShippingSettingsToWineClubMenu()
     {
-        add_submenu_page( $this->plugin_name, __( 'Shipping settings', 'wine-club' ), __( 'Shipping settings', 'wine-club' ), 'manage_woocommerce', $this->plugin_name . '-shipping-settings', array( $this, 'showSettings' ) );
+        add_submenu_page( $this->plugin_name, __( 'Shipping Settings', 'wine-club' ), __( 'Shipping Settings', 'wine-club' ), 'manage_woocommerce', $this->plugin_name . '-shipping-settings', array( $this, 'showSettings' ) );
     }
 
     /**
@@ -147,36 +147,41 @@ class Wine_Club_Shipping_Settings
      * @param array $methodarray stored settings for the role based methods plugin
      */
 
-    function print_shipping_row($wineClub, $shipping_zones, $methodarray) {
-        echo '<tr>';
+    function print_shipping_row( $wineClub, $shipping_zones, $methodarray ) {
+        $is_everyone = is_string( $wineClub );
+        $wineClubId  = $is_everyone ? 'nonWineClubMember' : $wineClub->id;
+        $label       = $is_everyone ? __( 'Shoppers not in a club', 'wine-club' ) : $wineClub->name;
 
-        echo '<td><b>' . esc_html( is_string( $wineClub ) ? $wineClub : $wineClub->name ) . '</b></td>';
+        echo '<tr' . ( $is_everyone ? ' class="cc-matrix__others"' : '' ) . '>';
+        echo '<th scope="row" class="cc-matrix__rowhead">' . esc_html( $label );
+        if ( $is_everyone ) {
+            echo '<span class="cc-matrix__note">' . esc_html__( 'Regular checkout, and new clubs until saved', 'wine-club' ) . '</span>';
+        }
+        echo '</th>';
 
-    	foreach ($shipping_zones as $shipping_zone) {
-	      foreach($shipping_zone['shipping_methods'] as $s) {
-			
-			$id = $this->rate_key( $s );
-			
-        	if(is_string($wineClub)) {
-        		$wineClubId = 'nonWineClubMember';
-        	} else {
-	        	$wineClubId = $wineClub->id;
-        	}
+        foreach ( $shipping_zones as $shipping_zone ) {
+            $first = true;
+            foreach ( $shipping_zone['shipping_methods'] as $s ) {
+                $id = $this->rate_key( $s );
 
+                $checked = ( isset( $methodarray[ $wineClubId ][ $id ] ) && 'on' === $methodarray[ $wineClubId ][ $id ] ) || ! $methodarray;
+                // 2.0.2: a club added after the rules were saved inherits the non-member row on screen, matching checkout.
+                if ( ! $checked && is_array( $methodarray ) && ! isset( $methodarray[ $wineClubId ] ) && 'nonWineClubMember' !== $wineClubId ) {
+                    $knownTiers = get_option( 'wineClubShippingKnownTiers' );
+                    if ( ! is_array( $knownTiers ) || ! in_array( (string) $wineClubId, $knownTiers, true ) ) {
+                        $checked = isset( $methodarray['nonWineClubMember'][ $id ] );
+                    }
+                }
 
-	        $checked = ( isset( $methodarray[ $wineClubId ][ $id ] ) && 'on' === $methodarray[ $wineClubId ][ $id ] ) || ! $methodarray;
-	        // 2.0.2: a tier added after the rules were saved inherits the non-member row on screen, matching checkout.
-	        if ( ! $checked && is_array( $methodarray ) && ! isset( $methodarray[ $wineClubId ] ) && 'nonWineClubMember' !== $wineClubId ) {
-	            $knownTiers = get_option( 'wineClubShippingKnownTiers' );
-	            if ( ! is_array( $knownTiers ) || ! in_array( (string) $wineClubId, $knownTiers, true ) ) {
-	                $checked = isset( $methodarray['nonWineClubMember'][ $id ] );
-	            }
-	        }
-	        echo '<td><input type="checkbox" name="' . esc_attr( 'shipping_is_enabled[' . $wineClubId . '][' . $id . ']' ) . '" ' . checked( $checked, true, false ) . ' aria-label="' . esc_attr( $id ) . '"/></td>';
-	      }
-     	} 
+                /* translators: 1: club name, 2: shipping method, 3: shipping zone. */
+                $aria = sprintf( __( '%1$s: %2$s in %3$s', 'wine-club' ), $label, $this->get_shipping_method_title( $s ), $shipping_zone['zone_name'] );
 
-        echo "</tr>";
+                echo '<td class="cc-matrix__cell' . ( $first ? ' cc-matrix__first' : '' ) . '"><input type="checkbox" name="' . esc_attr( 'shipping_is_enabled[' . $wineClubId . '][' . $id . ']' ) . '" aria-label="' . esc_attr( $aria ) . '" ' . checked( $checked, true, false ) . ' /></td>';
+                $first = false;
+            }
+        }
+
+        echo '</tr>';
     }
 
     /**
@@ -224,9 +229,6 @@ class Wine_Club_Shipping_Settings
         // 2.0.2: the notice is printed by the settings screen itself, after the save has actually run.
     }
 
-    public function shippingFlashMessage(){
-        include_once 'partials/shipping/shippingFlashMessage.php';
-    }
 
     public function sanitizeWineClubShippingRoles($updated_value, $option_name) {
        $validation_passed = true;

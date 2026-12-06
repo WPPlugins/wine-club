@@ -16,8 +16,8 @@ class Wine_Club_Bach_Orders {
 	public function addBachOrdersToMenu() {
 		add_submenu_page(
 			$this->plugin_name,
-			__( 'Batch Order Processing (Pro)', 'wine-club' ),
-			'<span style="color:#f18500">' . esc_html__( 'Batch Order Processing (Pro)', 'wine-club' ) . '</span>',
+			__( 'Club Orders (Pro)', 'wine-club' ),
+			esc_html__( 'Club Orders (Pro)', 'wine-club' ),
 			'manage_woocommerce',
 			$this->plugin_name . '-bach-orders',
 			array( $this, 'initSteps' )

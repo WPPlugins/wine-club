@@ -124,7 +124,10 @@ class Wine_Club_Level_Form {
 	}
 
 	/**
-	 * Print the shared form fields.
+	 * Print the shared form, as template cards.
+	 *
+	 * 2.1.0: grouped into the cards Club Connection Pro 7.0 uses: the club,
+	 * shipping, and the welcome email.
 	 *
 	 * @param object|null $level Saved tier, or null when adding.
 	 */
@@ -133,92 +136,136 @@ class Wine_Club_Level_Form {
 		$method   = self::value( 'membershipShippingMethod', $level, 'shippingMethod', '' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- redisplay only.
 		$checked  = isset( $_POST['wineClubDiscountCategories'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['wineClubDiscountCategories'] ) ) : Wine_Club_Helpers::discountCategoryIds( $level );
+		$all_categories = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'orderby'    => 'name',
+				'hide_empty' => false,
+			)
+		);
 		?>
-		<fieldset>
-			<label for="membershipName"><?php esc_html_e( 'Membership name:', 'wine-club' ); ?></label>
-			<input type="text" class="regular-text" id="membershipName" name="membershipName" required value="<?php echo esc_attr( self::value( 'membershipName', $level, 'name' ) ); ?>"/>
-		</fieldset>
-		<fieldset>
-			<label for="membershipOrderDiscount"><?php esc_html_e( 'Member discount:', 'wine-club' ); ?></label>
-			<select name="membershipOrderDiscount" id="membershipOrderDiscount" class="regular-text">
-				<?php for ( $i = 0; $i <= 100; $i++ ) : ?>
-					<option value="<?php echo (int) $i; ?>" <?php selected( $discount, $i ); ?>>
+		<section class="cc-card" aria-labelledby="cc-club-h">
+			<div class="cc-card__head">
+				<div>
+					<h2 id="cc-club-h"><?php esc_html_e( 'The club', 'wine-club' ); ?></h2>
+					<p><?php esc_html_e( 'What members see in My Account, and what they pay.', 'wine-club' ); ?></p>
+				</div>
+			</div>
+			<div class="cc-card__body">
+				<div class="cc-field">
+					<label for="membershipName"><?php esc_html_e( 'Club name', 'wine-club' ); ?></label>
+					<input type="text" id="membershipName" name="membershipName" required value="<?php echo esc_attr( self::value( 'membershipName', $level, 'name' ) ); ?>" placeholder="<?php esc_attr_e( 'Reserve Club', 'wine-club' ); ?>">
+				</div>
+				<div class="cc-field">
+					<label for="membershipOrderDiscount"><?php esc_html_e( 'Member discount', 'wine-club' ); ?></label>
+					<select name="membershipOrderDiscount" id="membershipOrderDiscount" aria-describedby="membershipOrderDiscount-help">
+						<?php for ( $i = 0; $i <= 100; $i++ ) : ?>
+							<option value="<?php echo (int) $i; ?>" <?php selected( $discount, $i ); ?>>
+								<?php
+								if ( 100 === $i ) {
+									esc_html_e( 'Free (100%)', 'wine-club' );
+								} elseif ( 0 === $i ) {
+									esc_html_e( 'No discount', 'wine-club' );
+								} else {
+									echo esc_html( $i . '%' );
+								}
+								?>
+							</option>
+						<?php endfor; ?>
+					</select>
+					<span class="cc-help" id="membershipOrderDiscount-help"><?php esc_html_e( 'Off the shelf price, whenever a member shops signed in.', 'wine-club' ); ?></span>
+				</div>
+				<fieldset class="cc-fieldset" aria-describedby="cc-cats-help">
+					<legend class="cc-legend"><?php esc_html_e( 'The discount covers', 'wine-club' ); ?></legend>
+					<span class="cc-help" id="cc-cats-help"><?php esc_html_e( 'Pick at least one category, or the discount applies to nothing.', 'wine-club' ); ?></span>
+					<div class="cc-cats">
 						<?php
-						if ( 100 === $i ) {
-							esc_html_e( 'Free order', 'wine-club' );
-						} elseif ( 0 === $i ) {
-							esc_html_e( 'No discount', 'wine-club' );
-						} else {
-							echo esc_html( $i . ' %' );
+						if ( ! is_wp_error( $all_categories ) ) {
+							foreach ( $all_categories as $cat ) {
+								printf(
+									'<label class="cc-check"><input type="checkbox" name="wineClubDiscountCategories[]" value="%1$d" %2$s><span>%3$s</span></label>',
+									(int) $cat->term_id,
+									checked( in_array( (int) $cat->term_id, $checked, true ), true, false ),
+									esc_html( $cat->name )
+								);
+							}
 						}
 						?>
-					</option>
-				<?php endfor; ?>
-			</select>
-		</fieldset>
-		<fieldset class="section-discount">
-			<h3 class="sub-heading"><?php esc_html_e( 'Discount applies to these categories', 'wine-club' ); ?></h3>
-			<p class="description"><?php esc_html_e( 'Pick at least one, or the discount applies to nothing.', 'wine-club' ); ?></p>
-			<?php
-			$all_categories = get_terms(
-				array(
-					'taxonomy'   => 'product_cat',
-					'orderby'    => 'name',
-					'hide_empty' => false,
-				)
-			);
-			if ( ! is_wp_error( $all_categories ) ) {
-				foreach ( $all_categories as $cat ) {
-					printf(
-						'<label class="wc-checkbox"><input type="checkbox" name="wineClubDiscountCategories[]" value="%1$d" %2$s> %3$s</label>',
-						(int) $cat->term_id,
-						checked( in_array( (int) $cat->term_id, $checked, true ), true, false ),
-						esc_html( $cat->name )
-					);
-				}
-			}
-			?>
-		</fieldset>
-		<fieldset>
-			<label for="membershipShippingMethod"><?php esc_html_e( 'Club designated shipping method:', 'wine-club' ); ?></label>
-			<select id="membershipShippingMethod" name="membershipShippingMethod" class="regular-text">
-				<?php
-				foreach ( WC()->shipping()->get_shipping_methods() as $a ) {
-					if ( 'yes' === $a->enabled ) {
-						printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $a->id ), selected( $method, $a->id, false ), esc_html( $a->method_title ) );
-					}
-				}
-				?>
-			</select>
-		</fieldset>
-		<fieldset class="<?php echo 'flat_rate' !== $method ? 'hideField' : ''; ?>" id="shippingFlatRatePrice">
-			<label for="shippingFlatRatePriceInput"><?php esc_html_e( 'Flat rate price', 'wine-club' ); ?> <small><?php esc_html_e( '(without currency)', 'wine-club' ); ?></small>:</label>
-			<input type="text" class="regular-text" id="shippingFlatRatePriceInput" name="shippingFlatRatePrice" value="<?php echo esc_attr( self::value( 'shippingFlatRatePrice', $level, 'shippingFlatRatePrice', '0' ) ); ?>" />
-		</fieldset>
-		<fieldset>
-			<label for="membershipDescription"><?php esc_html_e( 'Club description (shown to members in My Account and in the welcome email):', 'wine-club' ); ?></label>
-			<textarea name="membershipDescription" id="membershipDescription" rows="8" cols="100"><?php echo esc_textarea( self::value( 'membershipDescription', $level, 'description' ) ); ?></textarea>
-		</fieldset>
-		<hr class="wine-line">
+					</div>
+				</fieldset>
+				<div class="cc-field cc-field--wide">
+					<label for="membershipDescription"><?php esc_html_e( 'Description', 'wine-club' ); ?></label>
+					<textarea class="cc-textarea" name="membershipDescription" id="membershipDescription" rows="4" aria-describedby="membershipDescription-help"><?php echo esc_textarea( self::value( 'membershipDescription', $level, 'description' ) ); ?></textarea>
+					<span class="cc-help" id="membershipDescription-help"><?php esc_html_e( 'The club\'s benefits. Members see it in My Account and in their welcome email.', 'wine-club' ); ?></span>
+				</div>
+			</div>
+		</section>
 
-		<h2 class="sub-heading"><?php esc_html_e( 'Welcome email', 'wine-club' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'Sent when a customer joins this level. It uses your store\'s email design from WooCommerce > Settings > Emails.', 'wine-club' ); ?></p>
-		<fieldset>
-			<label for="emailTitle"><?php esc_html_e( 'Subject and heading:', 'wine-club' ); ?></label>
-			<input type="text" class="regular-text" id="emailTitle" name="emailTitle" required value="<?php echo esc_attr( self::value( 'emailTitle', $level, 'emailTitle', __( 'Welcome to the club!', 'wine-club' ) ) ); ?>" />
-		</fieldset>
-		<fieldset>
-			<label for="imageUrl"><?php esc_html_e( 'Image (optional, shown at the top of the email):', 'wine-club' ); ?></label>
-			<input type="file" name="imageUrl" id="imageUrl" class="imageUrl" accept="image/jpeg,image/png,image/gif,image/webp">
-			<?php if ( $level && $level->imageUrl ) : ?>
-				<br><img width="150" src="<?php echo esc_url( $level->imageUrl ); ?>" alt="">
-				<br><label><input type="checkbox" name="removeImage" value="1"> <?php esc_html_e( 'Remove image', 'wine-club' ); ?></label>
-			<?php endif; ?>
-		</fieldset>
-		<fieldset>
-			<label for="emailText"><?php esc_html_e( 'Message:', 'wine-club' ); ?></label>
-			<textarea name="emailText" id="emailText" rows="8" cols="100" required><?php echo esc_textarea( self::value( 'emailText', $level, 'emailText', __( 'Thank you for joining our wine club. Here are the club benefits you now enjoy:', 'wine-club' ) ) ); ?></textarea>
-		</fieldset>
+		<section class="cc-card" aria-labelledby="cc-ship-h">
+			<div class="cc-card__head">
+				<div>
+					<h2 id="cc-ship-h"><?php esc_html_e( 'Shipping', 'wine-club' ); ?></h2>
+					<p>
+						<?php
+						printf(
+							/* translators: %s: link to Shipping Settings */
+							esc_html__( 'Which methods this club sees at checkout is set under %s.', 'wine-club' ),
+							'<a href="' . esc_url( admin_url( 'admin.php?page=wine-club-connection-shipping-settings' ) ) . '">' . esc_html__( 'Shipping Settings', 'wine-club' ) . '</a>'
+						);
+						?>
+					</p>
+				</div>
+			</div>
+			<div class="cc-card__body">
+				<div class="cc-field">
+					<label for="membershipShippingMethod"><?php esc_html_e( 'Default shipping method', 'wine-club' ); ?></label>
+					<select id="membershipShippingMethod" name="membershipShippingMethod" aria-describedby="membershipShippingMethod-help">
+						<?php
+						foreach ( WC()->shipping()->get_shipping_methods() as $a ) {
+							if ( 'yes' === $a->enabled ) {
+								printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $a->id ), selected( $method, $a->id, false ), esc_html( $a->method_title ) );
+							}
+						}
+						?>
+					</select>
+					<span class="cc-help" id="membershipShippingMethod-help"><?php esc_html_e( 'Club Connection Pro uses it for this club\'s shipments.', 'wine-club' ); ?></span>
+				</div>
+				<div class="cc-field <?php echo 'flat_rate' !== $method ? 'hideField' : ''; ?>" id="shippingFlatRatePrice">
+					<label for="shippingFlatRatePriceInput"><?php esc_html_e( 'Flat rate price', 'wine-club' ); ?></label>
+					<input type="text" id="shippingFlatRatePriceInput" name="shippingFlatRatePrice" inputmode="decimal" value="<?php echo esc_attr( self::value( 'shippingFlatRatePrice', $level, 'shippingFlatRatePrice', '0' ) ); ?>" aria-describedby="shippingFlatRatePriceInput-help">
+					<span class="cc-help" id="shippingFlatRatePriceInput-help"><?php esc_html_e( 'A number, without the currency sign.', 'wine-club' ); ?></span>
+				</div>
+			</div>
+		</section>
+
+		<section class="cc-card" aria-labelledby="cc-email-h">
+			<div class="cc-card__head">
+				<div>
+					<h2 id="cc-email-h"><?php esc_html_e( 'Welcome email', 'wine-club' ); ?></h2>
+					<p><?php esc_html_e( 'Sent when a customer joins. It uses your store\'s email design from WooCommerce > Settings > Emails.', 'wine-club' ); ?></p>
+				</div>
+			</div>
+			<div class="cc-card__body">
+				<div class="cc-field cc-field--wide">
+					<label for="emailTitle"><?php esc_html_e( 'Subject and heading', 'wine-club' ); ?></label>
+					<input type="text" id="emailTitle" name="emailTitle" required value="<?php echo esc_attr( self::value( 'emailTitle', $level, 'emailTitle', __( 'Welcome to the club!', 'wine-club' ) ) ); ?>">
+				</div>
+				<div class="cc-field cc-field--wide">
+					<label for="emailText"><?php esc_html_e( 'Message', 'wine-club' ); ?></label>
+					<textarea class="cc-textarea" name="emailText" id="emailText" rows="6" required aria-describedby="emailText-help"><?php echo esc_textarea( self::value( 'emailText', $level, 'emailText', __( 'Thank you for joining our wine club. Here are the club benefits you now enjoy:', 'wine-club' ) ) ); ?></textarea>
+					<span class="cc-help" id="emailText-help"><?php esc_html_e( 'Web addresses become links. The club description follows the message.', 'wine-club' ); ?></span>
+				</div>
+				<div class="cc-field">
+					<label for="imageUrl"><?php esc_html_e( 'Image (optional)', 'wine-club' ); ?></label>
+					<?php if ( $level && $level->imageUrl ) : ?>
+						<img class="cc-email-image" src="<?php echo esc_url( $level->imageUrl ); ?>" alt="">
+						<label class="cc-check"><input type="checkbox" name="removeImage" value="1"><span><?php esc_html_e( 'Remove this image', 'wine-club' ); ?></span></label>
+					<?php endif; ?>
+					<input type="file" name="imageUrl" id="imageUrl" accept="image/jpeg,image/png,image/gif,image/webp" aria-describedby="imageUrl-help">
+					<span class="cc-help" id="imageUrl-help"><?php esc_html_e( 'Shown at the top of the email, above the message.', 'wine-club' ); ?></span>
+				</div>
+			</div>
+		</section>
 		<?php
 	}
 }

@@ -73,7 +73,7 @@ class Wine_Club {
 	public function __construct() {
 
 		$this->plugin_name = 'wine-club-connection';
-		$this->version = defined( 'WINE_CLUB_CONNECTION_VERSION' ) ? WINE_CLUB_CONNECTION_VERSION : '2.0.2';
+		$this->version = defined( 'WINE_CLUB_CONNECTION_VERSION' ) ? WINE_CLUB_CONNECTION_VERSION : '2.1.0';
 		
 		$this->load_dependencies();
 
@@ -231,7 +231,7 @@ class Wine_Club {
 
 		// Delete membership hook (2.0.2: capability, nonce and member checks inside).
 		$this->loader->add_action( 'admin_init', $pluginAdmin, 'deleteMembership' );
-		$this->loader->add_action( 'admin_notices', $pluginAdmin, 'adminNotices' );
+		// 2.1.0: Club Setup notices print inside the screen (adminNotices() is called from the template).
 	}
 
 	/**

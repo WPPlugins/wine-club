@@ -1,3 +1,12 @@
+V 2.1.0
+------------------
+New: the admin screens share Club Connection Pro 7.0's layout, so upgrading to Pro lands you in familiar screens.
+New: Club Setup shows whether each club can work. It flags a club with no product to join through, or with a discount but no categories, and links straight to the fix.
+New: the header shows how many clubs and members you have; a new store sees a three-step setup checklist.
+Improved: the club form is grouped into the club, shipping and the welcome email, with help under each field.
+Improved: Shipping Settings is a clear club-by-method grid, and says when your store has no shipping methods yet.
+Changed: "Batch Order Processing (Pro)" is now "Club Orders (Pro)", matching Club Connection Pro.
+
 V 2.0.2
 ------------------
 Security: deleting a membership level now requires a store manager and a valid nonce. Previously anyone, signed in or not, could delete levels with a crafted request. Please update.

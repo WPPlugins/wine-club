@@ -15,7 +15,7 @@
  * Plugin Name:       Wine Club Connection
  * Plugin URI:        https://wpclubconnect.com/wcs-features/
  * Description:       Wine club memberships for WooCommerce: membership tiers, member pricing by category, member-only products, and shipping rules per tier.
- * Version:           2.0.2
+ * Version:           2.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -39,7 +39,7 @@ if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins',
 	return;
 }
 
-define( 'WINE_CLUB_CONNECTION_VERSION', '2.0.2' );
+define( 'WINE_CLUB_CONNECTION_VERSION', '2.1.0' );
 define( 'WINE_CLUB_CONNECTION_FILE', __FILE__ );
 
 /**
@@ -216,29 +216,6 @@ function wine_club_connection_block_login( $content, $block ) {
 }
 add_filter( 'render_block', 'wine_club_connection_block_login', 10, 2 );
 
-/**
- * Create the plugin's admin tab bar.
- *
- * @param array       $tabs    Page slug => label (labels may carry simple markup).
- * @param string|null $current Current page slug.
- * @return string
- */
-function wine_club_connection_admin_tabs( $tabs, $current = null ) {
-
-	if ( is_null( $current ) ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab highlight.
-		$current = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-	}
-	$content  = '';
-	$content .= '<div id="woo-club-header-logo"><img src="' . esc_url( plugin_dir_url( __FILE__ ) . 'admin/images/wineclubconnection.png' ) . '" alt="' . esc_attr__( 'Wine Club Connection', 'wine-club' ) . '"></div>';
-	$content .= '<h2 class="nav-tab-wrapper">';
-	foreach ( $tabs as $location => $tabname ) {
-		$class    = ( $current === $location ) ? ' nav-tab-active' : '';
-		$content .= '<a class="nav-tab' . esc_attr( $class ) . '" href="' . esc_url( admin_url( 'admin.php?page=' . $location ) ) . '">' . wp_kses( $tabname, array( 'span' => array( 'style' => array() ), 'b' => array() ) ) . '</a>';
-	}
-	$content .= '</h2>';
-	return $content;
-}
 
 
 /**

@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'models/User.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'models/MembershipLevels.php';
+require_once plugin_dir_path( __FILE__ ) . 'class-wine-club-connection-ui.php';
 
 /**
  * The admin-specific functionality of the plugin.
@@ -59,7 +60,7 @@ class Wine_Club_Admin {
 		return array(
 			'wine-club-connection'                   => esc_html__( 'Club Setup', 'wine-club' ),
 			'wine-club-connection-shipping-settings' => esc_html__( 'Shipping Settings', 'wine-club' ),
-			'wine-club-connection-bach-orders'       => '<span style="color:#555">' . esc_html__( 'Batch Order Processing', 'wine-club' ) . '<b> (Pro)</b></span>',
+			'wine-club-connection-bach-orders'       => '<span style="color:#555">' . esc_html__( 'Club Orders', 'wine-club' ) . '<b> (Pro)</b></span>',
 		);
 	}
 
@@ -80,6 +81,31 @@ class Wine_Club_Admin {
 				'utm_content'  => sanitize_key( $placement ),
 			),
 			'https://wpclubconnect.com/wcs-features/'
+		);
+	}
+
+	/**
+	 * Products that sell a club (published, private or draft), up to five.
+	 *
+	 * @since 2.1.0
+	 * @param int $level_id Tier id.
+	 * @return int[]
+	 */
+	public static function linkedProducts( $level_id ) {
+		return get_posts(
+			array(
+				'post_type'      => 'product',
+				'post_status'    => array( 'publish', 'private', 'draft' ),
+				'posts_per_page' => 5,
+				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- small, admin-only lookup.
+				'meta_query'     => array(
+					array(
+						'key'   => 'membershipLevelId',
+						'value' => (int) $level_id,
+					),
+				),
+			)
 		);
 	}
 
@@ -115,6 +141,10 @@ class Wine_Club_Admin {
 	 */
 	public function enqueue_styles() {
 		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/wine-club-admin.css', array(), $this->version, 'all' );
+		// 2.1.0: the screen template shared with Club Connection Pro 7.0.
+		if ( $this->is_plugin_screen() ) {
+			wp_enqueue_style( $this->plugin_name . '-ui', plugin_dir_url( __FILE__ ) . 'css/club-admin.css', array(), $this->version, 'all' );
+		}
 	}
 
 	/**
@@ -555,13 +585,18 @@ class Wine_Club_Admin {
 		$members = isset( $_GET['members'] ) ? absint( $_GET['members'] ) : 0;
 		// phpcs:enable
 		$messages = array(
-			'deleted'            => array( 'success', __( 'Membership level deleted.', 'wine-club' ) ),
+			'deleted'            => array( 'success', __( 'Club deleted.', 'wine-club' ) ),
 			'delete_failed'      => array( 'error', __( 'That delete link expired. Please try again.', 'wine-club' ) ),
 			/* translators: %d: number of members */
-			'delete_has_members' => array( 'warning', sprintf( _n( 'This level still has %d member. Move them to another level first, then delete it.', 'This level still has %d members. Move them to another level first, then delete it.', $members, 'wine-club' ), $members ) ),
+			'delete_has_members' => array( 'warning', sprintf( _n( 'This club still has %d member. Move them to another club first, then delete it.', 'This club still has %d members. Move them to another club first, then delete it.', $members, 'wine-club' ), $members ) ),
 		);
 		if ( isset( $messages[ $notice ] ) ) {
-			printf( '<div class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>', esc_attr( $messages[ $notice ][0] ), esc_html( $messages[ $notice ][1] ) );
+			$tone = array(
+				'success' => 'done',
+				'error'   => 'problem',
+				'warning' => 'needs',
+			);
+			Wine_Club_Connection_UI::notice( $tone[ $messages[ $notice ][0] ], $messages[ $notice ][1] );
 		}
 	}
 }

@@ -59,83 +59,15 @@
 
 /* Customize the "{{Wallet}} not enabled" message */
 .wallet-not-enabled{min-width:200px;min-height:40px;max-height:64px;padding:0;margin:10px;line-height:40px;background:#eee;border-radius:5px;font-weight:lighter;font-style:italic;font-family:inherit;display:block;}
-#woo_club_main_div .nav-tab-wrapper{background:#fff;padding-top:0;margin-top:20px;margin-left:0px;border:0;}
-#woo_club_main_div .nav-tab{padding:13px 0px;font-size:13px;background:#fff;font-weight:400;border:0;margin:0 10px 0 18px;}
-#woo_club_main_div .nav-tab.nav-tab-active{border-bottom:solid 2px #f79840;}
-#woo_club_main_div .wp-heading{color:#2b0f2b;font-size:1.5em;margin:30px 0 0;}
-#woo_club_main_div .wp-heading span{display:block;font-weight:400;font-style:italic;font-size:13px;margin:10px 0 1.3em;color:#2b2a2a;letter-spacing:0.3px;}
-#woo_club_main_div .wine-club-content{margin:20px 0 0;}
-#woo_club_main_div .button-primary,#woo_club_main_div .button-secondary{font-size:14px;font-weight:400;text-transform:uppercase;padding:4px 13px;height:auto;letter-spacing:0.3px;border-radius:3px;border:0;background:#512451;text-decoration:none;text-shadow:none;box-shadow:inherit;display:inline-block;color:#fff;}
-#woo_club_main_div .button-secondary{font-size:13px;}
-#woo_club_main_div .widefat{border:0px;background:transparent;width:70%;box-shadow:none;}
-#woo_club_main_div .widefat td,#woo_club_main_div .widefat th{padding:0px 10px 15px 0;font-size:15px!important;color:#000000;font-weight:500;}
-#woo_club_main_div .alternate{background:transparent;}
-#woo_club_main_div .button-secondary.button-delete{margin-left:5px;background:#e14a3a;}
-#woo_club_main_div fieldset{margin-bottom:15px;}
-#woo_club_main_div fieldset label{margin-bottom:3px;display:block;font-weight:500;color:#2a2c2d;font-size:13px;text-transform:capitalize;}
 .sub-heading{margin:0 0 15px;color:#2b0f2b;font-size:16px;text-transform:capitalize;}
-#woo_club_main_div input[type="text"],#woo_club_main_div select,#woo_club_main_div textarea{box-shadow:none;padding:6px 10px;height:auto;border-radius:0;border:solid 1px #d2d2d2;background:#ffffff;box-shadow:0;font-size:13px;}
-#woo_club_main_div .nav-tab.nav-tab-active:focus,#woo_club_main_div a:focus{box-shadow:none;}
-#woo_club_main_div .wp-heading a{text-decoration:none;color:#3e383e;}
-#woo_club_main_div .beautiful-taxonomy-filters-tabs{padding:0;background:transparent;border:0;}
-#woo_club_main_div .wc-list li{margin-bottom:10px;display:block;}
-#woo_club_main_div .wc-list li label{font-size: 15px;color: #000000;}
-#woo_club_main_div .wc-list input[type=radio]{margin-right: 8px;}
-#woo_club_main_div .wc-list li label span{font-size: 14px;color: #252525; font-weight: 400;}
-#woo_club_main_div .wc-list li label span:before{background: url(images/date-time-icon.png); content: "";}
-#woo_club_main_div .font-sm{font-size:13px;padding:3px 0;display:block;color:#7e7e7e;}
-#woo_club_main_div .font-sm a{color:#480648;text-decoration:none;display:inline-block;}
-#woo_club_main_div .font-sm a:hover{text-decoration:underline;}
-#woo_club_main_div .payline{margin:20px 0;}
 .stripe-section{margin:0px 0 10px;}
-#woo_club_main_div .w327{max-width:327px;width:100%;}
-#woo_club_main_div .shippingrolepanel{margin:30px 0 0;}
-#woo_club_main_div .shippingrolepanel .wc_shipping{width:100%;}
-#woo_club_main_div .shippingrolepanel .wc_shipping{border-collapse:collapse;width:100%;background:#fff;}
-#woo_club_main_div .shippingrolepanel .wc_shipping td,#woo_club_main_div .shippingrolepanel .wc_shipping th{border:solid 1px #dfdfdf;padding:10px;}
-#woo_club_main_div .shippingrolepanel .wc_shipping tr:nth-child(even){background-color:rgb(135,146,165,0.1);}
-#woo_club_main_div .shippingrolepanel .wc_shipping tr:hover{background-color:#f3f4f6;}
-#woo_club_main_div .shippingrolepanel .wc_shipping th{padding:8px;text-align:left;color:white;}
-#woo_club_main_div .shippingrolepanel .wc_shipping .heading-name th{background:#8792a5;text-transform:capitalize;}
-#woo_club_main_div .shippingrolepanel .wc_shipping tbody tr td b{color:#333;font-weight:600;}
-#woo_club_main_div .wc-tb-heading th{border-left:none!important;border-right:none!important;padding-bottom:10px!important;}
 .wine-line{margin:25px 0 20px;}
 .section-discount{margin-top:20px;}
-#woo_club_main_div .wine-field{margin:10px 0;}
-#woo_club_main_div .wc-checkbox{margin-bottom:10px;}
-#woo_club_main_div .section-discount input[type="checkbox"]{margin-right:8px;}
 .batch-content .sub-heading{margin-top: 20px;}
-#woo_club_main_div .nextstep-btn .button-primary:disabled{font-size: 14px; font-weight: 400; text-transform: uppercase; padding: 4px 13px;height: auto;letter-spacing: 0.3px; opacity:0.5; border-radius: 3px; border: 0;background: #512451 !important;text-decoration: none !important;text-shadow: none !important;box-shadow: inherit !important;display: inline-block; color:#fff !important;}
 .choose-users .sub-heading,.choose-users .if_not_payment{margin-top:15px;}
 .choose-users .wp-heading{margin-bottom:20px!important;}
 #payment-order li{display:block;vertical-align:top;}
 #payment-order li label{display:inline-block;}
 .notes-content .sub-heading{margin-top:15px;}
-#woo_club_main_div .notes-content{margin-bottom:20px;}
 .notes-content textarea{width:100%;resize:none;}
-#woo_club_main_div input[type="button"]{float:left;}
-#woo_club_main_div .submit{float:right;padding:0;margin:0;}
-#woo_club_main_div .wc_product_table{background:#fff;}
-#woo_club_main_div .wc_product_table tr th{background:#8792a5;padding:13px 15px;color:#fff;font-weight:400;font-size:15px;}
-#woo_club_main_div .wc_product_table tr td{color:#282727;font-size:14px;}
-#woo_club_main_div .plugins_submit_btn .submit, #woo_club_main_div .action_left .submit{float: none; padding-top:20px;}#woo_club_main_div .pro-add-on-features ul {list-style-type: disc;padding: 10px 0px 5px 20px;}
 #toplevel_page_wine-club-connection img {height: 20px;width: 20px;}
-#woo-club-header-logo img {width: 302px;}
-/* 2.0.2: Pro panels (moved out of an inline style block). */
-.wcc-pro-upsell{max-width:760px;margin-top:20px;background:#fff;border:1px solid #e2d5e2;border-top:4px solid #512451;border-radius:4px;padding:30px 35px 35px;box-shadow:0 1px 2px rgba(0,0,0,.04);box-sizing:border-box}
-.wcc-pro-upsell__intro .wp-heading{margin:0 0 8px}
-.wcc-pro-upsell__lede{margin:0 0 25px;font-size:14px;line-height:1.6;color:#3c3c3c}
-.wcc-pro-upsell__list{list-style:none;margin:0;padding:0}
-.wcc-pro-upsell__list li{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid #f0e8f0}
-.wcc-pro-upsell__list li:first-child{border-top:none;padding-top:0}
-.wcc-pro-upsell__list .dashicons{color:#512451;font-size:24px;width:24px;height:24px;flex:0 0 24px;margin-top:2px}
-.wcc-pro-upsell__list strong{display:block;color:#2b0f2b;font-size:14px;margin-bottom:3px}
-.wcc-pro-upsell__list p{margin:0;color:#555;font-size:13px;line-height:1.5}
-.wcc-pro-upsell__keep{margin:24px 0 0;color:#555;font-style:italic}
-.wcc-pro-upsell__cta{margin-top:28px;text-align:center}
-.wcc-pro-upsell__cta .button-primary{background:#512451;border-color:#512451;padding:6px 26px;height:auto;font-size:13px;letter-spacing:.03em}
-.wcc-pro-upsell__cta .button-primary:hover{background:#3d1b3d;border-color:#3d1b3d}
-.wcc-pro-strip{max-width:760px;margin:28px 0 0;padding:16px 20px;background:#faf6fa;border-left:4px solid #512451;box-sizing:border-box}
-.wcc-pro-strip p{margin:0 0 8px}
-.wcc-pro-strip p:last-child{margin:0}
-@media (max-width:600px){.wcc-pro-upsell{padding:20px}#woo-club-header-logo img{width:100%;max-width:302px}}
