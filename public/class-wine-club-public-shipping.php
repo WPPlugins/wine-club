@@ -1,79 +1,95 @@
 <?php
 
-class Wine_Club_Public_Shipping
-{
-    private $plugin_name;
-    private $version;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-    public function __construct($plugin_name, $version)
-    {
-        $this->plugin_name = $plugin_name;
-        $this->version = $version;
-    }
+class Wine_Club_Public_Shipping {
 
-    public function getAvailableShippingMethods($rates, $package) {
+	private $plugin_name;
+	private $version;
 
-        $userID = get_current_user_id();
+	public function __construct( $plugin_name, $version ) {
+		$this->plugin_name = $plugin_name;
+		$this->version     = $version;
+	}
 
-    	if($userID == 0) {
-    		$membershipLevelId = 0;
-    	} else {
-			$membershipLevelId = get_the_author_meta( 'wineClubMembershipLevel', $userID );
-    	}
+	/**
+	 * Filter the shipping rates WooCommerce offers at checkout by tier.
+	 *
+	 * 2.0.2: rates keep the order the store set in its shipping zones (they
+	 * used to come out reversed).
+	 *
+	 * @param WC_Shipping_Rate[] $rates   Rates.
+	 * @param array              $package Package.
+	 * @return WC_Shipping_Rate[]
+	 */
+	public function getAvailableShippingMethods( $rates, $package ) {
 
+		$membershipLevel    = Wine_Club_Public::currentTier();
+		$wineClubMembership = $membershipLevel ? (string) $membershipLevel->id : 'nonWineClubMember';
 
-		if($membershipLevelId) {
-			global $wpdb;
-			$membershipLevel = MembershipLevels::find($membershipLevelId);
+		$availableRates = array();
 
-			if($membershipLevel) {
-				$wineClubMembership = $membershipLevel->id;
-			} else {
-				$wineClubMembership = 'nonWineClubMember';
-			}
-		} else {
-			$wineClubMembership = 'nonWineClubMember';
-		}
-
-
-		$availableRates = [];
-
-        foreach ( array_reverse($rates) as $rate ) {
+		foreach ( $rates as $key => $rate ) {
 			$rate_id = $rate->id;
 
-			if ( isset( $rate->instance_id ) ) {
-                if(strpos($rate->id, 'wf_shipping_ups') !== false) {
-                    $rate_id = $rate->id;
-                } else {
-                    $rate_id = $rate->method_id . ':' . $rate->instance_id;
-                }
+			if ( isset( $rate->instance_id ) && $rate->instance_id && false === strpos( $rate->id, 'wf_shipping_ups' ) ) {
+				$rate_id = $rate->method_id . ':' . $rate->instance_id;
 			}
 
 			if ( $this->checkIfUserHasRate( $wineClubMembership, $rate_id ) ) {
-				$availableRates[ $rate_id ] = $rate;
+				$availableRates[ $key ] = $rate;
 			}
 		}
 
 		return $availableRates;
-    }
-
-    public function checkIfUserHasRate( $wineClubMembership, $rate_id ) {
-        $return = false;
-		$shippingOptions = get_option( 'wineClubShippingRoles' );
-		$rate_id_temp = (string) $rate_id;
-
-        if (strpos($rate_id, 'wf_shipping_ups') !== false) {
-            $rate_id_temp = 'wf_shipping_ups';
-        }
-
-
-		if ( ( isset( $shippingOptions[ $wineClubMembership ][ $rate_id_temp ] ) && 'on' == $shippingOptions[ $wineClubMembership ][ $rate_id_temp ] ) || ! $shippingOptions ) {
-            $return = true;
-		} elseif ( 'nonWineClubMember' == $wineClubMembership && isset( $shippingOptions['nonWineClubMember'][ $rate_id_temp ] ) && 'on' == $shippingOptions['nonWineClubMember'][ $rate_id_temp ] ) {
-            $return = true;
-		}
-
-		return $return;
 	}
 
+	/**
+	 * Whether a tier may use a shipping rate.
+	 *
+	 * 2.0.2: two gaps closed.
+	 * - A tier created after the shipping rules were last saved had no row
+	 *   at all, so its members were offered no shipping and could not check
+	 *   out. A tier with no saved row now follows the non-member row.
+	 * - A shipping method added to WooCommerce after the rules were saved
+	 *   was hidden from everyone until the owner found it here. Methods the
+	 *   rules screen has never shown are now allowed until they are saved.
+	 *
+	 * @param string $wineClubMembership Tier id or 'nonWineClubMember'.
+	 * @param string $rate_id            Rate id.
+	 * @return bool
+	 */
+	public function checkIfUserHasRate( $wineClubMembership, $rate_id ) {
+		$shippingOptions = get_option( 'wineClubShippingRoles' );
+		if ( ! $shippingOptions || ! is_array( $shippingOptions ) ) {
+			return true;
+		}
+
+		$rate_id_temp = (string) $rate_id;
+		if ( false !== strpos( $rate_id_temp, 'wf_shipping_ups' ) ) {
+			$rate_id_temp = 'wf_shipping_ups';
+		}
+
+		$known = get_option( 'wineClubShippingKnownRates' );
+		if ( is_array( $known ) && ! in_array( $rate_id_temp, $known, true ) ) {
+			return true;
+		}
+
+		$row = 'nonWineClubMember';
+		if ( 'nonWineClubMember' !== $wineClubMembership ) {
+			$tierHasRow = isset( $shippingOptions[ $wineClubMembership ] );
+			if ( ! $tierHasRow && is_array( $known ) ) {
+				// Known-rates list exists, so rules were saved by 2.0.2+. An
+				// unchecked tier row is simply absent from the post, so look
+				// at the saved list of tiers too.
+				$knownTiers = get_option( 'wineClubShippingKnownTiers' );
+				$tierHasRow = is_array( $knownTiers ) && in_array( (string) $wineClubMembership, $knownTiers, true );
+			}
+			$row = $tierHasRow ? $wineClubMembership : 'nonWineClubMember';
+		}
+
+		return isset( $shippingOptions[ $row ][ $rate_id_temp ] ) && 'on' === $shippingOptions[ $row ][ $rate_id_temp ];
+	}
 }

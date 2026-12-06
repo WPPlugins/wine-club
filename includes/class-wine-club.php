@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The file that defines the core plugin class
  *
@@ -69,17 +73,18 @@ class Wine_Club {
 	public function __construct() {
 
 		$this->plugin_name = 'wine-club-connection';
-		$this->version = '2.0.1';
+		$this->version = defined( 'WINE_CLUB_CONNECTION_VERSION' ) ? WINE_CLUB_CONNECTION_VERSION : '2.0.2';
 		
 		$this->load_dependencies();
-		$this->set_locale();
 
-		
-        if (1) {
-			$this->define_admin_hooks();
-            $this->define_shipping_settings_hooks();
-			$this->define_bach_orders_hooks();
-        }
+		// 2.0.2: WordPress loads translations for directory plugins on its
+		// own (since 4.6), so the old load_plugin_textdomain() call and the
+		// i18n class that wrapped it are gone.
+
+		$this->define_admin_hooks();
+		$this->define_shipping_settings_hooks();
+		$this->define_bach_orders_hooks();
+		$this->define_upgrade_hooks();
 
 		$this->define_public_hooks();
 		$this->define_public_shipping_hooks();
@@ -109,12 +114,6 @@ class Wine_Club {
 		 * core plugin.
 		 */
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-wine-club-loader.php';
-
-		/**
-		 * The class responsible for defining internationalization functionality
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-wine-club-i18n.php';
 
 		/**
 		 * The class responsible for defining all actions that occur in the admin area.
@@ -161,20 +160,30 @@ class Wine_Club {
 	}
 
 	/**
-	 * Define the locale for this plugin for internationalization.
+	 * Run one-time housekeeping after the plugin is updated in place.
 	 *
-	 * Uses the Wine_Club_i18n class in order to set the domain and to register the hook
-	 * with WordPress.
+	 * Updates from the plugin directory never fire the activation hook, so
+	 * anything activation does (registering the My Account endpoint's
+	 * rewrite rule) also has to happen once after an update.
 	 *
-	 * @since    1.0.0
+	 * @since    2.0.2
 	 * @access   private
 	 */
-	private function set_locale() {
+	private function define_upgrade_hooks() {
+		$this->loader->add_action( 'init', $this, 'maybe_upgrade', 20 );
+	}
 
-		$plugin_i18n = new Wine_Club_i18n();
-
-		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
-
+	/**
+	 * Flush rewrite rules once per version so the My Account
+	 * "Wine club membership" page never 404s after an update.
+	 *
+	 * @since 2.0.2
+	 */
+	public function maybe_upgrade() {
+		if ( get_option( 'wine_club_connection_version' ) !== $this->version ) {
+			flush_rewrite_rules( false );
+			update_option( 'wine_club_connection_version', $this->version, false );
+		}
 	}
 
 	/**
@@ -212,17 +221,17 @@ class Wine_Club {
 	
 
 		// Adding wine club connection membership level to user list /wp-admin/users.php
-		$this->loader->add_filter( 'user_contactmethods', $pluginAdmin, 'addMembershipLevelToContactMethod', 10, 1 );
 		$this->loader->add_filter( 'manage_users_columns', $pluginAdmin, 'addMembershipLevelToUserTable', 10, 1 );
 		$this->loader->add_filter( 'manage_users_custom_column', $pluginAdmin, 'membershipLevelUserRowInUserTable', 10, 3 );
 
 		// Adding wine club connection membership level to filter to user list /wp-admin/users.php
-		$this->loader->add_action( 'restrict_manage_users', $pluginAdmin, 'addWineClubMembershipLevelFilter' );
+		$this->loader->add_action( 'restrict_manage_users', $pluginAdmin, 'addWineClubMembershipLevelFilter', 10, 1 );
 		$this->loader->add_filter( 'pre_get_users', $pluginAdmin, 'filterUsersByWineClubMembershipLevel' );
 
 
-		// Delete membership hook
+		// Delete membership hook (2.0.2: capability, nonce and member checks inside).
 		$this->loader->add_action( 'admin_init', $pluginAdmin, 'deleteMembership' );
+		$this->loader->add_action( 'admin_notices', $pluginAdmin, 'adminNotices' );
 	}
 
 	/**
@@ -236,16 +245,30 @@ class Wine_Club {
 
 		$pluginPublic = new Wine_Club_Public( $this->get_plugin_name(), $this->get_version() );
 
-        // Add css and js scripts
-        $this->loader->add_action( 'wp_enqueue_scripts', $pluginPublic, 'enqueue_styles' );
-		$this->loader->add_action( 'wp_enqueue_scripts', $pluginPublic, 'enqueue_scripts' );
+		// Add css. (2.0.2: the empty public script that loaded on every
+		// page of the site is no longer enqueued.)
+		$this->loader->add_action( 'wp_enqueue_scripts', $pluginPublic, 'enqueue_styles' );
 
-		/* Add membership wine club connection level on order complete */
+		/*
+		 * Add the membership when the order is paid.
+		 * 2.0.2: membership used to start only when an order reached
+		 * Completed, and only orders containing a product with "Club" in its
+		 * name were completed automatically. A tier product named anything
+		 * else ("Cellar Society") left a paying customer with no membership.
+		 * Now any paid order (Processing or Completed) containing a product
+		 * linked to a tier starts the membership. The method is idempotent.
+		 */
+		$this->loader->add_action( 'woocommerce_order_status_processing', $pluginPublic, 'addMembershipWineClubOnPurchase' );
 		$this->loader->add_action( 'woocommerce_order_status_completed', $pluginPublic, 'addMembershipWineClubOnPurchase' );
+
+		/* Record what the member saved on the order itself, for emails and the thank you page. */
+		$this->loader->add_action( 'woocommerce_checkout_order_created', $pluginPublic, 'recordMemberSavingsOnOrder' );
+		$this->loader->add_action( 'woocommerce_store_api_checkout_order_processed', $pluginPublic, 'recordMemberSavingsOnOrder' );
 
 		/* Display discount if user is wine club connection member  */
 		$this->loader->add_filter( 'woocommerce_get_price_html', $pluginPublic, 'wineClubPriceHtml', 100, 2 );
-		$this->loader->add_filter('woocommerce_product_get_price', $pluginPublic, 'wineClubPrice', 10, 2);
+		$this->loader->add_filter( 'woocommerce_product_get_price', $pluginPublic, 'wineClubPrice', 10, 2 );
+		$this->loader->add_filter( 'woocommerce_product_variation_get_price', $pluginPublic, 'wineClubPrice', 10, 2 );
 
         /* Display discount in cart review if user is wine club connection member  */
         $this->loader->add_action( 'woocommerce_cart_totals_after_order_total', $pluginPublic, 'showSavingsInTheCart', 99);
@@ -254,8 +277,11 @@ class Wine_Club {
         /* Display discount in order confirmation email */
         $this->loader->add_action( 'woocommerce_email_after_order_table', $pluginPublic, 'showSavingsInOrderEmail', 99);
 
-        /* Display additional notes in order confirmation email */
-        $this->loader->add_action( 'woocommerce_email_after_order_table', $pluginPublic, 'showAdditionalNotes', 100);
+        /*
+         * 2.0.2: the extra "Additional notes" block is gone from order emails.
+         * WooCommerce already prints the customer's note in every order email,
+         * so customers and store owners were seeing it twice.
+         */
 
         /* Display discount on thank you page */
         $this->loader->add_action( 'woocommerce_order_details_after_order_table', $pluginPublic, 'showSavingsOnThankYouPage', 99);
@@ -341,6 +367,9 @@ class Wine_Club {
         // Delete data when user save profile
         $this->loader->add_action('woocommerce_save_account_details', $adminNotifications, 'cleanUpOldData', 1000, 1 );
         $this->loader->add_action('woocommerce_customer_save_address', $adminNotifications, 'cleanUpOldData', 1000, 1 );
+
+        // 2.0.2: tell the store when a member cancels from My Account.
+        $this->loader->add_action( 'wine_club_connection_member_cancelled', $adminNotifications, 'memberCancelledSendNotification', 10, 2 );
     }
 
 

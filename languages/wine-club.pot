@@ -1,0 +1,681 @@
+# Copyright (C) 2026 Godardcreative
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Wine Club Connection 2.0.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wine-club\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-27T20:25:15+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wine-club\n"
+
+#. Plugin Name of the plugin
+#: wine-club-connection.php
+#: admin/class-wine-club-admin.php:150
+#: wine-club-connection.php:205
+msgid "Wine Club Connection"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: wine-club-connection.php
+msgid "https://wpclubconnect.com/wcs-features/"
+msgstr ""
+
+#. Description of the plugin
+#: wine-club-connection.php
+msgid "Wine club memberships for WooCommerce: membership tiers, member pricing by category, member-only products, and shipping rules per tier."
+msgstr ""
+
+#. Author of the plugin
+#: wine-club-connection.php
+msgid "Godardcreative"
+msgstr ""
+
+#. Author URI of the plugin
+#: wine-club-connection.php
+msgid "https://wpclubconnect.com"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:74
+msgid "A club member updated their email address."
+msgstr ""
+
+#. translators: 1: first name, 2: last name
+#: admin/class-wine-club-admin-notifications.php:76
+#, php-format
+msgid "Member: %1$s %2$s"
+msgstr ""
+
+#. translators: %s: email address
+#: admin/class-wine-club-admin-notifications.php:78
+#, php-format
+msgid "New email: %s"
+msgstr ""
+
+#. translators: %s: email address
+#: admin/class-wine-club-admin-notifications.php:80
+#, php-format
+msgid "Old email: %s"
+msgstr ""
+
+#. translators: %s: billing or shipping
+#: admin/class-wine-club-admin-notifications.php:106
+#, php-format
+msgid "A club member updated their %s details."
+msgstr ""
+
+#. translators: %s: billing or shipping
+#: admin/class-wine-club-admin-notifications.php:106
+msgid "billing"
+msgstr ""
+
+#. translators: %s: billing or shipping
+#: admin/class-wine-club-admin-notifications.php:106
+msgid "shipping"
+msgstr ""
+
+#. translators: 1: first name, 2: last name, 3: email
+#: admin/class-wine-club-admin-notifications.php:108
+#: admin/class-wine-club-admin-notifications.php:135
+#, php-format
+msgid "Member: %1$s %2$s (%3$s)"
+msgstr ""
+
+#. translators: 1: field name, 2: new value, 3: old value
+#: admin/class-wine-club-admin-notifications.php:113
+#, php-format
+msgid "%1$s: %2$s (was: %3$s)"
+msgstr ""
+
+#. translators: %s: tier name
+#: admin/class-wine-club-admin-notifications.php:133
+#, php-format
+msgid "A member cancelled their %s membership from their account page."
+msgstr ""
+
+#. translators: %s: tier name
+#: admin/class-wine-club-admin-notifications.php:133
+msgid "club"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:137
+msgid "A quick personal note often brings members back."
+msgstr ""
+
+#. translators: %s: store name
+#: admin/class-wine-club-admin-notifications.php:140
+#, php-format
+msgid "[%s] A club member cancelled"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:189
+msgid "First name"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:190
+msgid "Last name"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:191
+msgid "Company"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:192
+msgid "Email"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:193
+msgid "Phone"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:194
+msgid "Address line 1"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:195
+msgid "Address line 2"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:196
+msgid "City"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:197
+msgid "State"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:198
+msgid "Postcode"
+msgstr ""
+
+#: admin/class-wine-club-admin-notifications.php:199
+msgid "Country"
+msgstr ""
+
+#. translators: %s: store name
+#: admin/class-wine-club-admin-notifications.php:225
+#, php-format
+msgid "[%s] Club member profile update"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:60
+#: admin/class-wine-club-admin.php:152
+msgid "Club Setup"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:61
+msgid "Shipping Settings"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:62
+msgid "Batch Order Processing"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:138
+msgid "Delete this membership level? This cannot be undone."
+msgstr ""
+
+#: admin/class-wine-club-admin.php:150
+msgid "Wine Club Connection membership levels"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:164
+msgid "Settings"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:165
+msgid "Go Pro"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:190
+msgid "Product is not connected to membership level"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:198
+msgid "Wine Club Connection Product Settings"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:198
+msgid "If this product is a membership, select the associated membership level below. You can also choose to make this product available to members only."
+msgstr ""
+
+#: admin/class-wine-club-admin.php:206
+msgid "Membership level:"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:217
+msgid "This is for members only:"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:218
+msgid "Check this box to require a membership to purchase this product"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:328
+msgid "Wine Club Connection User Settings"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:332
+msgid "Wine club connection membership level:"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:335
+msgid "No membership"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:344
+msgid "Local pickup, skip shipment and order notes are used by Batch Order Processing in Club Connection Pro when it builds each shipment."
+msgstr ""
+
+#: admin/class-wine-club-admin.php:347
+#: admin/class-wine-club-admin.php:353
+msgid "Local pickup"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:359
+#: admin/class-wine-club-admin.php:365
+msgid "Skip shipment"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:371
+msgid "Skip shipment until:"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:371
+msgid "(Leave blank to skip until you turn it off)"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:377
+msgid "Customer order notes:"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:457
+msgid "Club membership"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:479
+msgid "Deleted membership level"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:493
+msgid "Filter by club membership"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:494
+msgid "Membership level"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:500
+msgid "Filter"
+msgstr ""
+
+#: admin/class-wine-club-admin.php:558
+msgid "Membership level deleted."
+msgstr ""
+
+#: admin/class-wine-club-admin.php:559
+msgid "That delete link expired. Please try again."
+msgstr ""
+
+#. translators: %d: number of members
+#: admin/class-wine-club-admin.php:561
+#, php-format
+msgid "This level still has %d member. Move them to another level first, then delete it."
+msgid_plural "This level still has %d members. Move them to another level first, then delete it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-wine-club-bach-orders.php:19
+#: admin/class-wine-club-bach-orders.php:20
+msgid "Batch Order Processing (Pro)"
+msgstr ""
+
+#: admin/class-wine-club-shipping-settings.php:26
+msgid "Shipping settings"
+msgstr ""
+
+#: admin/class-wine-club-shipping-settings.php:41
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:12
+msgid "Charge the whole club in one run"
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:12
+msgid "Batch Order Processing builds and charges every member's shipment at once, with their tier discount and shipping already applied. A dry run previews every order and total first, and nothing is charged until you say so."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:13
+msgid "Stripe or Square"
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:13
+msgid "Members' cards stay on file with the processor you already use. One-off orders cover the special release or the member who wants an extra case."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:14
+msgid "Square POS, both directions"
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:14
+msgid "Sign someone up in the tasting room and they become a website member. Tier and discount follow them to the register."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:15
+msgid "The Wine Picker"
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:15
+msgid "Members choose their own bottles for each shipment, up to their tier's bottle count and your cutoff date. Anyone who doesn't choose gets your default box."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:16
+msgid "Mailchimp sync"
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:16
+msgid "Tier and status reach your list the moment they change, so club emails go to the right people without an export."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:17
+msgid "Shipping that runs itself"
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:17
+msgid "A default method per tier, live rates from your WooCommerce zones, and local pickup or skip-this-shipment per member."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:28
+msgid "Club day, without the spreadsheet"
+msgstr ""
+
+#. translators: %d: number of club members
+#: admin/partials/bachOrders/initSteps.php:33
+#, php-format
+msgid "You have %d club member. Today, each shipment means entering an order by hand. Club Connection Pro charges the whole club in one run."
+msgid_plural "You have %d club members. Today, each shipment means entering their orders by hand. Club Connection Pro charges the whole club in one run."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/partials/bachOrders/initSteps.php:35
+msgid "This free plugin handles tiers, member pricing and member-only wines. Club Connection Pro adds everything that happens on shipment day."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:53
+msgid "Your tiers, members, discounts and shipping rules carry straight over. Pro reads the same data, so there is nothing to rebuild."
+msgstr ""
+
+#: admin/partials/bachOrders/initSteps.php:56
+msgid "See Club Connection Pro"
+msgstr ""
+
+#: admin/partials/membership/addMembershipLevel.php:17
+msgid "Membership level created. Continue."
+msgstr ""
+
+#: admin/partials/membership/addMembershipLevel.php:26
+#: admin/partials/membership/addMembershipLevel.php:32
+msgid "Add membership level"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:25
+msgid "You do not have permission to change membership levels."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:43
+msgid "Membership name is required."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:46
+msgid "The flat rate price has to be a number."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:49
+msgid "Email title is required."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:52
+msgid "Email message is required."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:138
+msgid "Membership name:"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:142
+msgid "Member discount:"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:148
+msgid "Free order"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:150
+msgid "No discount"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:160
+msgid "Discount applies to these categories"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:161
+msgid "Pick at least one, or the discount applies to nothing."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:183
+msgid "Club designated shipping method:"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:195
+msgid "Flat rate price"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:195
+msgid "(without currency)"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:199
+msgid "Club description (shown to members in My Account and in the welcome email):"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:204
+msgid "Welcome email"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:205
+msgid "Sent when a customer joins this level. It uses your store's email design from WooCommerce > Settings > Emails."
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:207
+msgid "Subject and heading:"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:208
+msgid "Welcome to the club!"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:211
+msgid "Image (optional, shown at the top of the email):"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:215
+msgid "Remove image"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:219
+msgid "Message:"
+msgstr ""
+
+#: admin/partials/membership/class-wine-club-level-form.php:220
+msgid "Thank you for joining our wine club. Here are the club benefits you now enjoy:"
+msgstr ""
+
+#: admin/partials/membership/editMembershipLevel.php:29
+msgid "Membership level created."
+msgstr ""
+
+#: admin/partials/membership/editMembershipLevel.php:29
+msgid "Membership level saved."
+msgstr ""
+
+#: admin/partials/membership/editMembershipLevel.php:31
+msgid "Next: link it to a product under Product data > General so customers can join."
+msgstr ""
+
+#: admin/partials/membership/editMembershipLevel.php:37
+#: admin/partials/wine-club-admin.php:32
+msgid "Edit membership level"
+msgstr ""
+
+#: admin/partials/membership/editMembershipLevel.php:43
+msgid "Save settings"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:13
+msgid "Level"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:14
+msgid "Member discount"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:15
+msgid "Members"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:26
+msgid "Edit level"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:27
+msgid "Delete level"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:34
+msgid "There are no membership levels yet."
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:34
+msgid "Create your first one."
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:37
+msgid "Add new membership level"
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:42
+msgid "Shipment day"
+msgstr ""
+
+#. translators: %d: number of club members
+#: admin/partials/membership/membershipLevels.php:47
+#, php-format
+msgid "Your %d member's next shipment can be one click: Club Connection Pro builds every order with the tier discount and shipping applied, previews it in a dry run, then charges the cards on file."
+msgid_plural "Your %d members' next shipment can be one click: Club Connection Pro builds every order with the tier discount and shipping applied, previews it in a dry run, then charges the cards on file."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/partials/membership/membershipLevels.php:49
+msgid "When your members' first shipment comes around, Club Connection Pro builds every order with the tier discount and shipping applied, previews it in a dry run, then charges the cards on file."
+msgstr ""
+
+#: admin/partials/membership/membershipLevels.php:52
+msgid "How it works"
+msgstr ""
+
+#: admin/partials/shipping/shippingFlashMessage.php:7
+msgid "Shipping rules saved."
+msgstr ""
+
+#: admin/partials/shipping/shippingSettings.php:20
+msgid "Choose which shipping methods each club tier sees at checkout. A tier you add later follows the non-member row until you save its own."
+msgstr ""
+
+#: admin/partials/shipping/shippingSettings.php:54
+msgid "Non-members"
+msgstr ""
+
+#: admin/partials/shipping/shippingSettings.php:62
+msgid "Save Changes"
+msgstr ""
+
+#: admin/partials/wine-club-admin.php:32
+#: admin/partials/wine-club-admin.php:34
+msgid "Club Membership Levels"
+msgstr ""
+
+#: admin/partials/wine-club-admin.php:34
+msgid "Create or edit membership levels"
+msgstr ""
+
+#: public/class-wine-club-public-frontend.php:38
+#: wine-club-connection.php:187
+msgid "Log in to buy"
+msgstr ""
+
+#: public/class-wine-club-public-frontend.php:71
+msgid "Membership-only order completed automatically."
+msgstr ""
+
+#. translators: %s: membership tier name
+#: public/class-wine-club-public.php:144
+#, php-format
+msgid "Wine club membership started: %s."
+msgstr ""
+
+#. translators: %s: membership tier name
+#: public/class-wine-club-public.php:182
+#, php-format
+msgid "Welcome to %s"
+msgstr ""
+
+#: public/class-wine-club-public.php:235
+msgid "Member price"
+msgstr ""
+
+#. translators: %s: membership tier name
+#: public/class-wine-club-public.php:307
+#, php-format
+msgid "%s member savings"
+msgstr ""
+
+#. translators: 1: amount saved, 2: membership tier name
+#: public/class-wine-club-public.php:363
+#, php-format
+msgid "You saved %1$s on this order as a %2$s member."
+msgstr ""
+
+#: public/class-wine-club-public.php:412
+#: public/partials/wineClubMembershipInMyAccount.php:53
+msgid "Wine club membership"
+msgstr ""
+
+#: public/class-wine-club-public.php:450
+msgid "That link expired. Please try again."
+msgstr ""
+
+#: public/class-wine-club-public.php:464
+msgid "Your membership has been cancelled."
+msgstr ""
+
+#. translators: %s: membership tier name
+#: public/partials/wineClubMembershipInMyAccount.php:38
+#, php-format
+msgid "Your membership: %s"
+msgstr ""
+
+#. translators: %s: discount percentage
+#: public/partials/wineClubMembershipInMyAccount.php:48
+#, php-format
+msgid "Your member price is %s%% off eligible wines, applied automatically when you shop signed in."
+msgstr ""
+
+#: public/partials/wineClubMembershipInMyAccount.php:54
+msgid "Join the club for member pricing and member-only wines."
+msgstr ""
+
+#: public/partials/wineClubMembershipInMyAccount.php:59
+msgid "Switch membership level"
+msgstr ""
+
+#: public/partials/wineClubMembershipInMyAccount.php:59
+msgid "Join the club"
+msgstr ""
+
+#: public/partials/wineClubMembershipInMyAccount.php:75
+msgid "Are you sure you want to cancel your membership?"
+msgstr ""
+
+#: public/partials/wineClubMembershipInMyAccount.php:78
+msgid "Cancel membership"
+msgstr ""
+
+#. translators: %s: customer first name
+#: public/partials/wineClubWelcomeEmail.php:28
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#: public/partials/wineClubWelcomeEmail.php:41
+msgid "View your membership"
+msgstr ""
+
+#. translators: %s: store name
+#: public/partials/wineClubWelcomeEmail.php:47
+#, php-format
+msgid "Cheers, %s"
+msgstr ""
+
+#: wine-club-connection.php:175
+msgid "Members only: log in"
+msgstr ""
+
+#: wine-club-connection.php:186
+msgid "This wine is reserved for club members."
+msgstr ""

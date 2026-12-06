@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Fired during plugin activation
  *
@@ -31,6 +35,13 @@ class Wine_Club_Activator {
 	 */
 	public static function activate() {
 		static::createMembershipLevel();
+
+		// 2.0.2: register the My Account "Wine club membership" endpoint and
+		// rebuild permalinks now, so that page works right away instead of
+		// returning 404 until someone re-saves Settings > Permalinks.
+		add_rewrite_endpoint( 'wineClubMembership', EP_ROOT | EP_PAGES );
+		flush_rewrite_rules( false );
+		update_option( 'wine_club_connection_version', defined( 'WINE_CLUB_CONNECTION_VERSION' ) ? WINE_CLUB_CONNECTION_VERSION : '', false );
 	}
 
 	public static function createMembershipLevel() {

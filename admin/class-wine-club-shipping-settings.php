@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Wine_Club_Shipping_Settings
 {
     private $plugin_name;
@@ -18,7 +23,7 @@ class Wine_Club_Shipping_Settings
      */
     public function addShippingSettingsToWineClubMenu()
     {
-        add_submenu_page($this->plugin_name, 'Shipping settings', 'Shipping settings', 'manage_woocommerce', $this->plugin_name.'-shipping-settings', [$this, 'showSettings']);
+        add_submenu_page( $this->plugin_name, __( 'Shipping settings', 'wine-club' ), __( 'Shipping settings', 'wine-club' ), 'manage_woocommerce', $this->plugin_name . '-shipping-settings', array( $this, 'showSettings' ) );
     }
 
     /**
@@ -31,33 +36,58 @@ class Wine_Club_Shipping_Settings
         global $woocommerce;
         global $wp_roles;
 
-        $posted = $this->clean_multidimensional_array($_POST);
-
         // Check the user capabilities
-        if ( !current_user_can( 'manage_woocommerce' ) ) {
-            wp_die( __( 'You do not have sufficient permissions to access this page.', 'woocommerce-payment_shipping' ) );
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'wine-club' ) );
         }
-
-       if ( isset( $posted['shipping_is_enabled'] ) ) {
-            $uploaded_shipping_options = $posted['shipping_is_enabled'];
-            $current_shipping_options = get_option('wineClubShippingRoles');
-            if($uploaded_shipping_options != $current_shipping_options) {
-                update_option( 'wineClubShippingRoles', $posted['shipping_is_enabled'] );
-                $this->clear_shipping_transients();
-            }
-        }
-
-        // Add ups shipping
-        $shippingMethods = WC()->shipping->get_shipping_methods();
-        $shippingMethod = array_filter($shippingMethods, function($shippingMethod) {
-            return $shippingMethod == 'wf_shipping_ups';
-        }, ARRAY_FILTER_USE_KEY);
-        $shippingMethod = reset($shippingMethod);
 
         $shipping_zones = $this->get_shipping_zones();
 
-        array_push($shipping_zones[0]['shipping_methods'], $shippingMethod);
-        // Add ups shipping (needs refactoring)
+        // A legacy UPS plugin registers one global method rather than zone
+        // instances; show it as its own column when it is installed.
+        // 2.0.2: only when it exists. It used to add an empty column (and a
+        // checkbox that saved under a blank key) on every store without it.
+        $shippingMethods = WC()->shipping()->get_shipping_methods();
+        if ( isset( $shippingMethods['wf_shipping_ups'] ) && isset( $shipping_zones[0] ) ) {
+            $shipping_zones[0]['shipping_methods'][] = $shippingMethods['wf_shipping_ups'];
+        }
+
+        // 2.0.2: the save now requires a nonce (it was open to a forged
+        // request from another site while an admin was signed in).
+        $this->saved = false;
+        if ( isset( $_POST['wine_club_shipping_nonce'] ) ) {
+            check_admin_referer( 'wine_club_save_shipping', 'wine_club_shipping_nonce' );
+            $posted  = isset( $_POST['shipping_is_enabled'] ) ? $this->clean_multidimensional_array( wp_unslash( $_POST['shipping_is_enabled'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned recursively with wc_clean().
+            $options = array();
+            foreach ( $posted as $tier => $methods ) {
+                $tier = (string) $tier;
+                if ( ! is_array( $methods ) ) {
+                    continue;
+                }
+                foreach ( $methods as $method => $value ) {
+                    if ( '' !== (string) $method && 'on' === $value ) {
+                        $options[ $tier ][ (string) $method ] = 'on';
+                    }
+                }
+            }
+            update_option( 'wineClubShippingRoles', $options );
+
+            $known = array();
+            foreach ( $shipping_zones as $zone ) {
+                foreach ( $zone['shipping_methods'] as $method ) {
+                    $known[] = $this->rate_key( $method );
+                }
+            }
+            update_option( 'wineClubShippingKnownRates', array_values( array_filter( array_unique( $known ) ) ) );
+            $tiers = array( 'nonWineClubMember' );
+            foreach ( $this->getWineClubs() as $club ) {
+                $tiers[] = (string) $club->id;
+            }
+            update_option( 'wineClubShippingKnownTiers', $tiers );
+
+            $this->clear_shipping_transients();
+            $this->saved = true;
+        }
 
         $methodarray = get_option('wineClubShippingRoles');
 
@@ -84,6 +114,26 @@ class Wine_Club_Shipping_Settings
         return $zones;
     }
 
+    /**
+     * Whether the last request saved the rules.
+     *
+     * @var bool
+     */
+    public $saved = false;
+
+    /**
+     * The key a shipping method is stored under in the rules.
+     *
+     * @param object $method Shipping method.
+     * @return string
+     */
+    public function rate_key( $method ) {
+        if ( empty( $method->id ) ) {
+            return '';
+        }
+        return 'wf_shipping_ups' === $method->id ? $method->id : $method->id . ':' . $method->instance_id;
+    }
+
     function getWineClubs() {
         global $wpdb;
         return $wpdb->get_results( "SELECT * FROM ".$wpdb->prefix."wineClubMembershipLevels");
@@ -100,23 +150,12 @@ class Wine_Club_Shipping_Settings
     function print_shipping_row($wineClub, $shipping_zones, $methodarray) {
         echo '<tr>';
 
-        if(is_string($wineClub)) {
-        	echo "<td><b>" . $wineClub . "</b></td>";        	
-        } else {
-        	echo "<td><b>" . $wineClub->name . "</b></td>";        	
-        }
+        echo '<td><b>' . esc_html( is_string( $wineClub ) ? $wineClub : $wineClub->name ) . '</b></td>';
 
     	foreach ($shipping_zones as $shipping_zone) {
 	      foreach($shipping_zone['shipping_methods'] as $s) {
 			
-			$id = '';
-			if (!empty($s->id)) {
-				if($s->id == 'wf_shipping_ups') {
-					$id = $s->id;
-				} else {
-					$id = $s->id . ':' . $s->instance_id;
-				}
-			}
+			$id = $this->rate_key( $s );
 			
         	if(is_string($wineClub)) {
         		$wineClubId = 'nonWineClubMember';
@@ -125,13 +164,15 @@ class Wine_Club_Shipping_Settings
         	}
 
 
-	        if ( ( isset( $methodarray[ $wineClubId ][ $id ] ) && $methodarray[ $wineClubId ][ $id ] == 'on' ) || $methodarray == false ) {
-	            $checked=' checked ';
+	        $checked = ( isset( $methodarray[ $wineClubId ][ $id ] ) && 'on' === $methodarray[ $wineClubId ][ $id ] ) || ! $methodarray;
+	        // 2.0.2: a tier added after the rules were saved inherits the non-member row on screen, matching checkout.
+	        if ( ! $checked && is_array( $methodarray ) && ! isset( $methodarray[ $wineClubId ] ) && 'nonWineClubMember' !== $wineClubId ) {
+	            $knownTiers = get_option( 'wineClubShippingKnownTiers' );
+	            if ( ! is_array( $knownTiers ) || ! in_array( (string) $wineClubId, $knownTiers, true ) ) {
+	                $checked = isset( $methodarray['nonWineClubMember'][ $id ] );
+	            }
 	        }
-	        else {
-	            $checked='';
-	        }
-	        echo "<td><input type='checkbox' name='shipping_is_enabled[$wineClubId][$id]' $checked/></td>";
+	        echo '<td><input type="checkbox" name="' . esc_attr( 'shipping_is_enabled[' . $wineClubId . '][' . $id . ']' ) . '" ' . checked( $checked, true, false ) . ' aria-label="' . esc_attr( $id ) . '"/></td>';
 	      }
      	} 
 
@@ -180,13 +221,11 @@ class Wine_Club_Shipping_Settings
 
 
     public function addShippingFlashMessage() {
-        if(isset($_POST['settings-updated']) && $_POST['settings-updated']) {
-            add_action('admin_notices', array($this, 'shippingFlashMessage'));
-        }
+        // 2.0.2: the notice is printed by the settings screen itself, after the save has actually run.
     }
 
     public function shippingFlashMessage(){
-        include_once( 'partials/shipping/shippingFlashMessage.php' );
+        include_once 'partials/shipping/shippingFlashMessage.php';
     }
 
     public function sanitizeWineClubShippingRoles($updated_value, $option_name) {
@@ -231,4 +270,4 @@ class Wine_Club_Shipping_Settings
         }
     }
 
-}
+}

@@ -1,75 +1,80 @@
 <?php
-    global $wpdb;
-    $user = wp_get_current_user();
+/**
+ * My Account > Wine club membership.
+ *
+ * The cancel form is handled in wine_club_connection_handle_cancel()
+ * (public/class-wine-club-public.php) before the page renders.
+ *
+ * @package Wine_Club_Connection
+ */
 
-	if($_POST) {
-		$retrieved_nonce = sanitize_text_field($_REQUEST['_wpnonce']);
-		if (!wp_verify_nonce($retrieved_nonce, 'cancelMembership_nonce' ) ) die( 'Failed security check' );
-        $oldMembershipLevel = $wpdb->get_row($wpdb->prepare("SELECT * FROM ". $wpdb->prefix."wineClubMembershipLevels WHERE id=%d", get_the_author_meta( 'wineClubMembershipLevel', $user->ID )));
-        update_user_meta($user->ID, 'wineClubMembershipLevel', '');
-        do_action('wineClubMembershipUpdated', $oldMembershipLevel->name, $user->ID, '');
-    }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-	$membershipLevel = $wpdb->get_row($wpdb->prepare("SELECT * FROM ". $wpdb->prefix."wineClubMembershipLevels WHERE id=%d", get_the_author_meta( 'wineClubMembershipLevel', $user->ID )));
-?>
+$wine_club_level = Wine_Club_Public::currentTier();
 
-<?php if($membershipLevel) :?>
-	<h2><?php _e('Your membership level is:'); ?> <?php echo esc_attr($membershipLevel->name) ?></h2>
-	<p><?php echo esc_textarea($membershipLevel->description) ?></p>
-
-	<script>
-		 jQuery(document).ready(function(){
-		 	jQuery('#membershipLevelCancelForm').submit(function(event){
-			     if(!confirm("Are you sure that you want to cancel your membership?")){
-			        event.preventDefault();
-			      }
-			    });
-		   });
-	</script>
-<?php else: ?>
-	<h2><?php _e('Wine Club Connection Membership'); ?></h2>
-	<p><?php _e('You can join our wine club connection or change your membership level below.'); ?></p>
-<?php endif; ?>
-
-<?php if($membershipLevel) :?>
-	<h3 style="margin-top:30px"><?php _e('Switch membership level'); ?></h3>
-<?php else: ?>
-	<h3 style="margin-top:30px"><?php _e('Join Wine Club Connection!'); ?></h3>
-<?php endif; ?>
-
-<?php 
-	$qureyMembershipArgs =[
-		'post_type' => 'product',
-		'meta_query' => [
-			[
-				'key' => 'membershipLevelId',
-				'value' => '0',
+$wine_club_products = new WP_Query(
+	array(
+		'post_type'      => 'product',
+		'post_status'    => 'publish',
+		'posts_per_page' => 20,
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- small, admin-defined set of tier products.
+		'meta_query'     => array(
+			array(
+				'key'     => 'membershipLevelId',
+				'value'   => '0',
 				'compare' => '>',
-			]
-		]
-	];
-
-	$membershipLeveles = new WP_Query( $qureyMembershipArgs );
+			),
+		),
+	)
+);
 ?>
-	<ul class="joinWineClubList">
-<?php
-	if( $membershipLeveles->have_posts()) : while( $membershipLeveles->have_posts() ) : $membershipLeveles->the_post(); 
-?>
-		<?php wc_get_template_part( 'content', 'product' ); ?>
-<?php
-	endwhile;
-    endif;
-    wp_reset_query();
- ?>
 
-</ul>
+<?php if ( $wine_club_level ) : ?>
+	<h2>
+		<?php
+		/* translators: %s: membership tier name */
+		echo esc_html( sprintf( __( 'Your membership: %s', 'wine-club' ), $wine_club_level->name ) );
+		?>
+	</h2>
+	<?php if ( '' !== trim( (string) $wine_club_level->description ) ) : ?>
+		<?php echo wp_kses_post( wpautop( esc_html( $wine_club_level->description ) ) ); ?>
+	<?php endif; ?>
+	<?php if ( $wine_club_level->orderDiscount > 0 ) : ?>
+		<p>
+			<?php
+			/* translators: %s: discount percentage */
+			echo esc_html( sprintf( __( 'Your member price is %s%% off eligible wines, applied automatically when you shop signed in.', 'wine-club' ), wc_format_localized_decimal( $wine_club_level->orderDiscount ) ) );
+			?>
+		</p>
+	<?php endif; ?>
+<?php else : ?>
+	<h2><?php esc_html_e( 'Wine club membership', 'wine-club' ); ?></h2>
+	<p><?php esc_html_e( 'Join the club for member pricing and member-only wines.', 'wine-club' ); ?></p>
+<?php endif; ?>
 
-<?php if($membershipLevel) :?>
-	<br><br><br>
-	<hr>
-	 <form action="#" method="POST" id="membershipLevelCancelForm">
-		<input type="hidden" value="cancelMembership">
-		<?php wp_nonce_field( 'cancelMembership_nonce') ?>
-		<input type="submit" class="woocommerce-Button button" value="Cancel membership">
+<?php if ( $wine_club_products->have_posts() ) : ?>
+	<h3 style="margin-top:30px">
+		<?php $wine_club_level ? esc_html_e( 'Switch membership level', 'wine-club' ) : esc_html_e( 'Join the club', 'wine-club' ); ?>
+	</h3>
+
+	<ul class="products joinWineClubList">
+		<?php
+		while ( $wine_club_products->have_posts() ) :
+			$wine_club_products->the_post();
+			wc_get_template_part( 'content', 'product' );
+		endwhile;
+		?>
+	</ul>
+	<?php wp_reset_postdata(); ?>
+<?php endif; ?>
+
+<?php if ( $wine_club_level ) : ?>
+	<hr style="margin-top:40px">
+	<form method="post" id="membershipLevelCancelForm" onsubmit="return window.confirm('<?php echo esc_js( __( 'Are you sure you want to cancel your membership?', 'wine-club' ) ); ?>');">
+		<?php wp_nonce_field( 'cancelMembership_nonce' ); ?>
+		<input type="hidden" name="wine_club_cancel_membership" value="1">
+		<button type="submit" class="woocommerce-Button button"><?php esc_html_e( 'Cancel membership', 'wine-club' ); ?></button>
 	</form>
 <?php endif; ?>

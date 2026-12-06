@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Fired during plugin deactivation
  *
@@ -30,7 +34,8 @@ class Wine_Club_Deactivator {
 	 * @since    1.0.0
 	 */
 	public static function deactivate() {
-
+		flush_rewrite_rules( false );
+		delete_option( 'wine_club_connection_version' );
 	}
 
 }

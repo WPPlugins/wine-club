@@ -14,14 +14,19 @@
  * @wordpress-plugin
  * Plugin Name:       Wine Club Connection
  * Plugin URI:        https://wpclubconnect.com/wcs-features/
- * Description:       An easy to set up Woocommerce plugin to give your store recurring club functionality. Ideal for Wine Club Connection, subscription boxes, or any business based on recurring product memberships.
- * Version:           2.0.1
+ * Description:       Wine club memberships for WooCommerce: membership tiers, member pricing by category, member-only products, and shipping rules per tier.
+ * Version:           2.0.2
+ * Requires at least: 6.5
+ * Requires PHP:      7.4
+ * Requires Plugins:  woocommerce
  * Author:            Godardcreative
  * Author URI:        https://wpclubconnect.com
- * License:           GPL-2.0+
- * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
- * Text Domain:       wine-club-connection
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       wine-club
  * Domain Path:       /languages
+ * WC requires at least: 8.0
+ * WC tested up to:   11.3
  */
 
 // If this file is called directly, abort.
@@ -29,28 +34,50 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-if (!in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
+if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true )
+	&& ! ( is_multisite() && array_key_exists( 'woocommerce/woocommerce.php', (array) get_site_option( 'active_sitewide_plugins', array() ) ) ) ) {
 	return;
 }
+
+define( 'WINE_CLUB_CONNECTION_VERSION', '2.0.2' );
+define( 'WINE_CLUB_CONNECTION_FILE', __FILE__ );
+
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-wine-club-activator.php
  */
-function activate_wine_club() {
+function wine_club_connection_activate() {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-wine-club-activator.php';
 	Wine_Club_Activator::activate();
 }
+
 /**
  * The code that runs during plugin deactivation.
  * This action is documented in includes/class-wine-club-deactivator.php
  */
-function deactivate_wine_club() {
+function wine_club_connection_deactivate() {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-wine-club-deactivator.php';
 	Wine_Club_Deactivator::deactivate();
 }
 
-register_activation_hook( __FILE__, 'activate_wine_club' );
-register_deactivation_hook( __FILE__, 'deactivate_wine_club' );
+register_activation_hook( __FILE__, 'wine_club_connection_activate' );
+register_deactivation_hook( __FILE__, 'wine_club_connection_deactivate' );
+
+/**
+ * 2.0.2: declare compatibility with WooCommerce's order storage (HPOS).
+ * The plugin reads and writes orders only through WooCommerce's own order
+ * API, never the posts table, so it works under both storage modes. Without
+ * this declaration WooCommerce flags the plugin as incompatible on stores
+ * that have HPOS switched on.
+ */
+add_action(
+	'before_woocommerce_init',
+	function () {
+		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		}
+	}
+);
 
 /**
  * The core plugin class that is used to define internationalization,
@@ -58,106 +85,159 @@ register_deactivation_hook( __FILE__, 'deactivate_wine_club' );
  */
 require plugin_dir_path( __FILE__ ) . 'includes/class-wine-club.php';
 
-function addMembershipAsProductType() {
-	class WC_Product_Membership_Level extends WC_Product_Simple  {
-		public function __construct( $product ) {
-			$this->product_type = 'membership_level';
-			parent::__construct( $product );
+/**
+ * Whether a product is marked "members only" and the current visitor is not
+ * a member, so they should see a login prompt instead of buying it.
+ *
+ * @param WC_Product|false|null $product Product to check.
+ * @return bool
+ */
+function wine_club_connection_is_locked_for_visitor( $product ) {
+	// Store staff can always see and sell members-only products.
+	if ( current_user_can( 'manage_woocommerce' ) ) {
+		return false;
+	}
+	return $product
+		&& is_a( $product, 'WC_Product' )
+		&& 'on' === $product->get_meta( 'membership_check' )
+		&& MembershipLevels::ifIsNotWineClubMember();
+}
+
+/**
+ * 2.0.2: members-only products are now enforced through WooCommerce's own
+ * purchasable check. The older approach only removed the add-to-cart button
+ * from classic theme templates, so on block themes (and through a plain
+ * ?add-to-cart= link) anyone could still buy a members-only product.
+ *
+ * @param bool       $purchasable Whether WooCommerce considers it purchasable.
+ * @param WC_Product $product     The product.
+ * @return bool
+ */
+function wine_club_connection_members_only_purchasable( $purchasable, $product ) {
+	if ( $purchasable && wine_club_connection_is_locked_for_visitor( $product ) ) {
+		return false;
+	}
+	return $purchasable;
+}
+add_filter( 'woocommerce_is_purchasable', 'wine_club_connection_members_only_purchasable', 10, 2 );
+
+/**
+ * Variations inherit the members-only flag from their parent product.
+ *
+ * @param bool                 $purchasable Whether WooCommerce considers it purchasable.
+ * @param WC_Product_Variation $variation   The variation.
+ * @return bool
+ */
+function wine_club_connection_members_only_variation_purchasable( $purchasable, $variation ) {
+	if ( $purchasable && $variation->get_parent_id() ) {
+		$parent = wc_get_product( $variation->get_parent_id() );
+		if ( wine_club_connection_is_locked_for_visitor( $parent ) ) {
+			return false;
 		}
 	}
+	return $purchasable;
 }
-add_action( 'plugins_loaded', 'addMembershipAsProductType' );
+add_filter( 'woocommerce_variation_is_purchasable', 'wine_club_connection_members_only_variation_purchasable', 10, 2 );
 
-/* Replace add to cart button with login */
-add_action('woocommerce_before_shop_loop_item','remove_loop_add_to_cart_button');
-function remove_loop_add_to_cart_button(){
-    global $product;
-    // 2026-08-23 QC pass: this checked the "members only" checkbox but never
-    // whether the *visitor* was actually a member -- meaning a logged-in club
-    // member would have their own add-to-cart button removed exactly like a
-    // stranger. Now requires both: the product is marked members-only AND the
-    // current visitor doesn't hold a valid membership tier (MembershipLevels,
-    // the same check the pricing/discount code below already relies on).
-    if($product && $product->get_meta('membership_check') == 'on' && MembershipLevels::ifIsNotWineClubMember())
-    {
-        remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
-    }
-    else
-    {
-        add_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
-    }
+/**
+ * Where a visitor goes to sign in or join.
+ *
+ * @return string
+ */
+function wine_club_connection_login_url() {
+	$url = wc_get_page_permalink( 'myaccount' );
+	return $url ? $url : wp_login_url();
 }
 
-/*STEP 2 -ADD NEW BUTTON THAT LINKS TO PRODUCT PAGE FOR EACH PRODUCT
-*/
-
-add_action('woocommerce_after_shop_loop_item','replace_add_to_cart_with_login');
-function replace_add_to_cart_with_login() {
-    global $product;
-    // 2026-08-23 QC pass: same fix as remove_loop_add_to_cart_button() above --
-    // only show the login prompt to a visitor who isn't actually a member.
-    if($product && $product->get_meta('membership_check') == 'on' && MembershipLevels::ifIsNotWineClubMember())
-    {
-        $link = get_permalink(get_page_by_path('my-account')); //change 'my-account' to your login page slug.
-        echo '<a href="' . esc_url($link) . '" class="button product_type_simple add_to_cart_button product_type_simple" data-default_icon="sf-icon-account" style="border:none;background-color: #fff;" data-toggle="tooltip" data-original-title="Login"><i class="sf-icon-account"></i><span>Login</span></a>';
-    }
-}
-
-add_action( 'woocommerce_single_product_summary', 'login_button_on_product_page', 30 );
-
-function login_button_on_product_page() {
-    global $product;
-    // 2026-08-23 QC pass: same fix -- only show the login prompt to a visitor
-    // who isn't actually a member.
-    if($product && $product->get_meta('membership_check') == 'on' && MembershipLevels::ifIsNotWineClubMember())
-    {
-        $link = get_permalink(get_page_by_path('my-account')); //change 'my-account' to your login page slug.
-        echo '<button type="button" data-default_text="Login" data-default_icon="sf-icon-account" class="product_type_simple button alt" onclick="window.location=\'' . esc_attr($link) . '\'"><i class="sf-icon-account"></i><span>Login</span></button>';
-    }
-}
-
-// define the woocommerce_before_main_content callback
-function action_woocommerce_before_main_content( ) {
-    $product = wc_get_product();
-    // 2026-08-23 QC pass: two fixes together. (1) wc_get_product() returns
-    // false on any WooCommerce page that isn't a single product -- shop,
-    // cart, checkout, my account -- and this hook fires on all of them, so
-    // calling ->get_meta() unguarded could fatal-error the whole page.
-    // (2) same real-membership check as the other three functions above:
-    // only strip the add-to-cart button for a visitor who isn't a member.
-    if($product && $product->get_meta('membership_check') == 'on' && MembershipLevels::ifIsNotWineClubMember())
-    {
-        remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
-    }
-};
-
-// add the action
-add_action( 'woocommerce_before_main_content', 'action_woocommerce_before_main_content', 10, 2 );
-
-
-// Create WP Admin Tabs on-the-fly.
-function admin_tabs($tabs, $current=NULL){
-
-	if(is_null($current)){
-		if(isset($_GET['page'])){
-			$current = sanitize_text_field($_GET['page']);
-		}
+/* Replace the loop add to cart button with a login link on members-only products. */
+add_action( 'woocommerce_before_shop_loop_item', 'wine_club_connection_loop_button' );
+/**
+ * Swap the loop add-to-cart button for a login link on members-only products.
+ */
+function wine_club_connection_loop_button() {
+	global $product;
+	// 2026-08-23 QC pass: checks both that the product is marked members-only
+	// AND that the current visitor doesn't hold a valid membership tier.
+	if ( wine_club_connection_is_locked_for_visitor( $product ) ) {
+		remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
+	} elseif ( ! has_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart' ) ) {
+		add_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
 	}
-	$content = '';
-	$content .='<div id="woo-club-header-logo"><img src="'.plugin_dir_url( __FILE__ ).'admin/images/wineclubconnection.png"></div>';
+}
+
+add_action( 'woocommerce_after_shop_loop_item', 'wine_club_connection_loop_login' );
+/**
+ * Print the login link in the shop loop for members-only products.
+ */
+function wine_club_connection_loop_login() {
+	global $product;
+	if ( wine_club_connection_is_locked_for_visitor( $product ) ) {
+		echo '<a href="' . esc_url( wine_club_connection_login_url() ) . '" class="button wine-club-members-login">' . esc_html__( 'Members only: log in', 'wine-club' ) . '</a>';
+	}
+}
+
+add_action( 'woocommerce_single_product_summary', 'wine_club_connection_single_login', 30 );
+/**
+ * Print the login prompt on a members-only single product page.
+ */
+function wine_club_connection_single_login( $the_product = null ) {
+	global $product;
+	static $printed = array();
+	$the_product = $the_product ? $the_product : $product;
+	if ( wine_club_connection_is_locked_for_visitor( $the_product ) && empty( $printed[ $the_product->get_id() ] ) ) {
+		$printed[ $the_product->get_id() ] = true;
+		echo '<p class="wine-club-members-only-notice">' . esc_html__( 'This wine is reserved for club members.', 'wine-club' ) . '</p>';
+		echo '<a class="button alt wine-club-members-login" href="' . esc_url( wine_club_connection_login_url() ) . '">' . esc_html__( 'Log in to buy', 'wine-club' ) . '</a>';
+	}
+}
+
+/**
+ * Block themes build the product page from blocks, so the classic summary
+ * hook above never runs there. Add the same prompt after the add-to-cart
+ * block (which renders nothing for a product the visitor can't buy).
+ *
+ * @since 2.0.2
+ * @param string $content Block html.
+ * @param array  $block   Block.
+ * @return string
+ */
+function wine_club_connection_block_login( $content, $block ) {
+	$names = array( 'woocommerce/add-to-cart-form', 'woocommerce/add-to-cart-with-options' );
+	if ( empty( $block['blockName'] ) || ! in_array( $block['blockName'], $names, true ) || ! is_product() ) {
+		return $content;
+	}
+	$product = wc_get_product( get_the_ID() );
+	if ( ! wine_club_connection_is_locked_for_visitor( $product ) ) {
+		return $content;
+	}
+	ob_start();
+	wine_club_connection_single_login( $product );
+	return $content . ob_get_clean();
+}
+add_filter( 'render_block', 'wine_club_connection_block_login', 10, 2 );
+
+/**
+ * Create the plugin's admin tab bar.
+ *
+ * @param array       $tabs    Page slug => label (labels may carry simple markup).
+ * @param string|null $current Current page slug.
+ * @return string
+ */
+function wine_club_connection_admin_tabs( $tabs, $current = null ) {
+
+	if ( is_null( $current ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab highlight.
+		$current = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	}
+	$content  = '';
+	$content .= '<div id="woo-club-header-logo"><img src="' . esc_url( plugin_dir_url( __FILE__ ) . 'admin/images/wineclubconnection.png' ) . '" alt="' . esc_attr__( 'Wine Club Connection', 'wine-club' ) . '"></div>';
 	$content .= '<h2 class="nav-tab-wrapper">';
-	foreach($tabs as $location => $tabname){
-
-		if($current == $location){
-			$class = ' nav-tab-active';
-		} else{
-			$class = '';
-		}
-		$content .= '<a class="nav-tab'.$class.'" href="?page='.$location.'">'.$tabname.'</a>';
+	foreach ( $tabs as $location => $tabname ) {
+		$class    = ( $current === $location ) ? ' nav-tab-active' : '';
+		$content .= '<a class="nav-tab' . esc_attr( $class ) . '" href="' . esc_url( admin_url( 'admin.php?page=' . $location ) ) . '">' . wp_kses( $tabname, array( 'span' => array( 'style' => array() ), 'b' => array() ) ) . '</a>';
 	}
 	$content .= '</h2>';
 	return $content;
-
 }
 
 
@@ -170,10 +250,9 @@ function admin_tabs($tabs, $current=NULL){
  *
  * @since    1.0.0
  */
-function run_wine_club() {
+function wine_club_connection_run() {
 
 	$plugin = new Wine_Club();
 	$plugin->run();
-
 }
-run_wine_club();
+wine_club_connection_run();

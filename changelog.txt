@@ -1,3 +1,25 @@
+V 2.0.2
+------------------
+Security: deleting a membership level now requires a store manager and a valid nonce. Previously anyone, signed in or not, could delete levels with a crafted request. Please update.
+Security: the Shipping Settings form is protected against cross-site requests, and every value the plugin prints is escaped, including member details in notification emails.
+Fixed: the plugin no longer loads its own copy of jQuery 3.3.1 on its screens. That copy replaced WordPress's jQuery and jQuery Migrate. Ready for jQuery Migrate 3.6 in WordPress 7.2.
+Fixed: a customer who buys a membership product now becomes a member when the order is paid, whatever the product is called. Before, membership waited for Completed, and only products with "Club" in the name were completed automatically.
+Fixed: an order with a membership and wine together is no longer marked Completed the moment it is paid. Only membership-only orders complete automatically.
+Fixed: members of a level created after you saved Shipping Settings could not check out (no shipping methods). New levels now follow the non-member row until you save theirs.
+Fixed: members-only products could still be bought on block themes or through a direct add-to-cart link.
+Fixed: the welcome email now uses your store's WooCommerce email design, your store name and each level's own subject and image. It no longer carries the plugin's logo, signature or phone number.
+Fixed: the member savings line now counts only discounted categories and keeps the cents.
+Fixed: the My Account membership page works right after activation and updates, sits above Log out, and asks before cancelling.
+New: the store is emailed when a member cancels.
+New: member savings on the thank you page and in the order email, stored on the order.
+New: member count per level on Club Setup.
+Changed: profile-change alerts are sent for club members only.
+Changed: the duplicate "Additional notes" block is gone from order emails (WooCommerce already shows the note).
+Changed: no longer replaces WooCommerce's single-product add-to-cart template.
+Changed: text domain is now wine-club, matching the plugin's directory slug, so translations from translate.wordpress.org load.
+Declared compatibility with WooCommerce HPOS. Requires WordPress 6.5 and PHP 7.4.
+Tested with WordPress 7.2 and WooCommerce 11.3.
+
 V 2.0.1
 ------------------
 Improved: the Batch Order Processing (Pro!) admin tab now shows the full, current Pro feature list in a styled panel, instead of the old two-line summary
@@ -53,4 +75,4 @@ Latest wp version test
 
 = V 1.1.3 =
 ------------------
-Latest wp version test
+Latest wp version test

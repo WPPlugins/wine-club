@@ -1,12 +1,21 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class User {
 
-	public static function checkIfUserProcessManullyDateExpired($userID) {
-		if(get_the_author_meta( 'wineClubProcesManullyTillDate', $userID ) < date('Y-m-d') && get_the_author_meta( 'wineClubProcesManullyTillDate', $userID )) {
-			update_user_meta($userID, 'wineClubProcesManullyTillDate', null);
-			update_user_meta($userID, 'wineClubProcesManully', null);
+	/**
+	 * Clear an expired "skip shipment until" date.
+	 *
+	 * @param int $userID User id.
+	 */
+	public static function checkIfUserProcessManullyDateExpired( $userID ) {
+		$until = get_user_meta( $userID, 'wineClubProcesManullyTillDate', true );
+		if ( $until && $until < wp_date( 'Y-m-d' ) ) {
+			update_user_meta( $userID, 'wineClubProcesManullyTillDate', '' );
+			update_user_meta( $userID, 'wineClubProcesManully', '' );
 		}
 	}
-
-
 }
